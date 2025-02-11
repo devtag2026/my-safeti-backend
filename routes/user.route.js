@@ -1,11 +1,9 @@
 import { Router} from "express";
 const router = Router();
 import * as userController from "../controllers/user.controller";
+import fetchUser from "../middlewares/fetchUser";
 
-router.post("/api/auth/register", userController.registerUser);
+router.get('/me', fetchUser, userController.getUser);
+router.put('/me', fetchUser, userController.updateUser);
 
-router.post("/api/auth/login", userController.loginUser);
-
-router.get("/api/users", userController.getAllUsers);
-
-router.put('/api/users/update', userController.updateUser);
+export default router;
