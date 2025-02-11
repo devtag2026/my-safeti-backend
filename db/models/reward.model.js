@@ -1,10 +1,9 @@
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
+import mongoose, { Schema } from 'mongoose';
 
-const rewardSchema = new Schema(
+const RewardSchema = new Schema(
   {
-    report_id: {
-      type: mongoose.Schema.Types.ObjectId,
+    reportId: {
+      type: Schema.Types.ObjectId,
       ref: 'Report',
       required: true,
     },
@@ -12,23 +11,20 @@ const rewardSchema = new Schema(
       type: Schema.Types.Decimal128,
       required: true,
     },
-    payment_status: {
+    paymentStatus: {
       type: String,
       enum: ['pending', 'paid'],
       default: 'pending',
       required: true,
     },
-    payment_method: {
+    paymentMethod: {
       type: String,
       enum: ['stripe', 'paypal'],
       required: true,
-    },
-    created_at: {
-      type: Date,
-      default: Date.now,
     },
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Reward', rewardSchema);
+const Reward = mongoose.model('Reward', RewardSchema);
+export default Reward;

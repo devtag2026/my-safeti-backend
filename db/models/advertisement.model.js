@@ -1,10 +1,9 @@
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
+import mongoose, { Schema, Document, Model } from 'mongoose';
 
-const advertisementSchema = new Schema(
+const AdvertisementSchema = new Schema(
   {
     client_id: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId,
       ref: 'Client',
       required: true,
     },
@@ -25,16 +24,9 @@ const advertisementSchema = new Schema(
       enum: ['active', 'inactive'],
       required: true,
     },
-    created_at: {
-      type: Date,
-      default: Date.now,
-    },
-    updated_at: {
-      type: Date,
-      default: Date.now,
-    },
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Advertisement', advertisementSchema);
+const Advertisement = mongoose.model('Advertisement', AdvertisementSchema);
+export default Advertisement;
