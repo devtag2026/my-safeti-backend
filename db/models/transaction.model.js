@@ -13,7 +13,7 @@ const TransactionSchema = new Schema(
       required: true,
     },
     amount: {
-      type: Schema.Types.Decimal128,
+      type: Schema.Types.Int32,
       required: true,
     },
     status: {
