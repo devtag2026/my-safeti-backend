@@ -2,9 +2,9 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 
 const AdvertisementSchema = new Schema(
   {
-    client_id: {
+    user_id: {
       type: Schema.Types.ObjectId,
-      ref: 'Client',
+      ref: 'User',
       required: true,
     },
     title: {

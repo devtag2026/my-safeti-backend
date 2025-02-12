@@ -1,10 +1,8 @@
 import * as userService from "../services/user.service.js";
-import jwt from "jsonwebtoken";
 
 export async function getUser(req, res) {
   try {
-    const decoded = jwt.verify(req.headers.authorization, process.env.JWT_SECRET);
-    const user = await userService.getUser(decoded.id);
+    const user = await userService.getUser(req.user.id);
     res.status(200).json(user);
   } catch (error) {
     console.log(`Error: ${error}`);
@@ -13,8 +11,7 @@ export async function getUser(req, res) {
 
 export async function updateUser(req, res) {
   try {
-    const decoded = jwt.verify(req.headers.authorization, process.env.JWT_SECRET);
-    const user = await userService.updateUser(decoded.user.id, req.body);
+    const user = await userService.updateUser(req.user.id, req.body);
     res.status(200).json(user);
   } catch (error) {
     console.log(`Error: ${error}`);

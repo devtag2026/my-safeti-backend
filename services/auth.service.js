@@ -25,7 +25,8 @@ export async function registerUser(req, res) {
         .status(500)
         .json({ msg: "Server error: JWT secret not defined" });
     }
-    const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
+    const data = { id: newUser._id, email: newUser.email, role: newUser.role };
+    const token = jwt.sign(data, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
@@ -53,7 +54,9 @@ export async function loginUser(req, res) {
         .status(500)
         .json({ msg: "Server error: JWT secret not defined" });
     }
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+
+    const data = { user: { id: user._id, email: user.email, role: user.role } };
+    const token = jwt.sign(data, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
