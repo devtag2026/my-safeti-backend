@@ -11,6 +11,7 @@ import userRoutes from "./routes/user.route.js";
 import advertisementRoutes from "./routes/advertisement.route.js";
 import rewardRoutes from "./routes/reward.route.js";
 import reportRoutes from "./routes/report.route.js";
+import transactionRoutes from "./routes/transaction.route.js";
 
 const app = express();
 app.use(express.json());
@@ -25,6 +26,7 @@ app.use("/api/user", userRoutes);
 app.use("/api/advertisement", advertisementRoutes);
 app.use("/api/reward", rewardRoutes);
 app.use("/api/report", reportRoutes);
+app.use("/api/transaction", transactionRoutes);
 
 // Connect to the database
 connectToDB();

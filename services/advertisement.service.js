@@ -3,8 +3,7 @@ import Advertisement from "../db/models/advertisement.model.js";
 export async function createAdvertisement(data) {
   try {
     const newAd = new Advertisement(data);
-    await newAd.save();
-    return newAd;
+    return await newAd.save();
   } catch (error) {
     res.status(500).json({ msg: "Server Error", error });
   }
@@ -12,7 +11,7 @@ export async function createAdvertisement(data) {
 
 export async function getAdvertisements(userId) {
   try {
-    const advertisements = await Advertisement.find({ user_id: userId });
+    const advertisements = await Advertisement.find({ userId });
     return advertisements;
   } catch (error) {
     res.status(500).json({ msg: "Server Error", error });

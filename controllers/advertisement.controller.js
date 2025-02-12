@@ -2,7 +2,7 @@ import * as advertisementService from "../services/advertisement.service.js";
 
 export async function createAdvertisement(req, res) {
   try {
-    const data = { ...req.body, user_id: req.user.id };
+    const data = { ...req.body, userId: req.user.id };
     const ad = await advertisementService.createAdvertisement(data);
     return res.status(201).json({ ad });
   } catch (error) {

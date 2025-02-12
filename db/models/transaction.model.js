@@ -2,9 +2,9 @@ import mongoose, { Schema } from 'mongoose';
 
 const TransactionSchema = new Schema(
   {
-    clientId: {
+    userId: {
       type: Schema.Types.ObjectId,
-      ref: 'Client',
+      ref: 'User',
       required: true,
     },
     reportId: {
@@ -19,6 +19,7 @@ const TransactionSchema = new Schema(
     status: {
       type: String,
       enum: ['pending', 'completed', 'failed'],
+      default: 'pending',
       required: true,
     },
     paymentMethod: {

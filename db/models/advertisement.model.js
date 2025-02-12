@@ -2,7 +2,7 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 
 const AdvertisementSchema = new Schema(
   {
-    user_id: {
+    userId: {
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
@@ -15,7 +15,7 @@ const AdvertisementSchema = new Schema(
       type: String,
       required: true,
     },
-    image_url: {
+    imageUrl: {
       type: String,
       required: true,
     },

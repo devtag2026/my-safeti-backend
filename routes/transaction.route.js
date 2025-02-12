@@ -1,14 +1,14 @@
 import { Router } from "express";
 const router = Router();
 import * as transactionController from "../controllers/transaction.controller.js";
+import fetchUser from "../middlewares/fetchUser.js";
 
 router.post(
-  "/api/transactions/media-access",
+  "/media-access",
+  fetchUser,
   transactionController.createTransaction
 );
-router.get("", transactionController.getTransactions);
+router.get("", fetchUser, transactionController.getTransactions);
 router.get("/:id", transactionController.getTransaction);
-router.put("/:id", transactionController.updateTransaction);
-router.delete("/:id", transactionController.deleteTransaction);
 
 export default router;
