@@ -1,6 +1,6 @@
 import { Router } from "express";
 const router = Router();
-import * as advertisementController from "../controllers/advertisement.controller";
+import * as advertisementController from "../controllers/advertisement.controller.js";
 
 router.post("", advertisementController.createAdvertisement);
 router.get("", advertisementController.getAdvertisements);

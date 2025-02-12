@@ -4,8 +4,8 @@ import jwt from "jsonwebtoken";
 export async function getUser(req, res) {
   try {
     const decoded = jwt.verify(req.headers.authorization, process.env.JWT_SECRET);
-    const users = await userService.getUser(decoded.user.id);
-    res.status(200).json(users);
+    const user = await userService.getUser(decoded.id);
+    res.status(200).json(user);
   } catch (error) {
     console.log(`Error: ${error}`);
   }

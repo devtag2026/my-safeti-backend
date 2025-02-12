@@ -1,7 +1,7 @@
 import { Router} from "express";
 const router = Router();
-import * as rewardController from "../controllers/reward.controller";
-import fetchUser from "../middlewares/fetchUser";
+import * as rewardController from "../controllers/reward.controller.js";
+import fetchUser from "../middlewares/fetchUser.js";
 
 router.get("", fetchUser, rewardController.getRewards);
 router.post("/:reportId", fetchUser, rewardController.createReward);

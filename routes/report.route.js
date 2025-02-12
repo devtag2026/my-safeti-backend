@@ -1,7 +1,7 @@
 import { Router } from "express";
 const router = Router();
-import * as reportController from "../controllers/report.controller";
-import fetchUser from "../middlewares/fetchUser";
+import * as reportController from "../controllers/report.controller.js";
+import fetchUser from "../middlewares/fetchUser.js";
 
 router.post("", fetchUser, reportController.createReport);
 router.get("", fetchUser, reportController.getAllReports);

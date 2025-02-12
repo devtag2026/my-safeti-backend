@@ -1,6 +1,6 @@
 import { Router } from "express";
 const router = Router();
-import * as transactionController from "../controllers/transaction.controller";
+import * as transactionController from "../controllers/transaction.controller.js";
 
 router.post(
   "/api/transactions/media-access",

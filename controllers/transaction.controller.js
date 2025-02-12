@@ -1,4 +1,4 @@
-import * as transactionService from "../services/transaction.service";
+import * as transactionService from "../services/transaction.service.js";
 
 export async function createTransaction(req, res) {
   try {

@@ -1,26 +1,36 @@
-import express from 'express';
-import connectToDB from './config/db.config.js';
-import cors from 'cors';
+import express from "express";
+import connectToDB from "./config/db.config.js";
+import cors from "cors";
 
-import dotenv from 'dotenv'
-dotenv.config()
+import dotenv from "dotenv";
+dotenv.config();
+
+// importing routes
+import authRoutes from "./routes/auth.route.js";
+import userRoutes from "./routes/user.route.js";
+import advertisementRoutes from "./routes/advertisement.route.js";
+import rewardRoutes from "./routes/reward.route.js";
+import reportRoutes from "./routes/report.route.js";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-app.use('api/auth', require('./routes/auth.route.js'));
-app.use('api/user', require('./routes/user.route.js'));
-app.use('api/advertisement', require('./routes/advertisement.route.js'));
-app.use('api/reward', require('./routes/reward.route.js'));
-app.use('api/report', require('./routes/report.route.js'));
+app.get("/", (req, res) => {
+  res.send("Hello World!");
+});
+app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/advertisement", advertisementRoutes);
+app.use("/api/reward", rewardRoutes);
+app.use("/api/report", reportRoutes);
 
 // Connect to the database
-connectToDB()
+connectToDB();
 
 // Start the server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on http://localhost:${PORT}`);
 });

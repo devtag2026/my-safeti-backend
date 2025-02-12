@@ -1,4 +1,4 @@
-import * as authService from "../services/auth.service";
+import * as authService from "../services/auth.service.js";
 
 export const registerUser = async (req, res) => {
   try {

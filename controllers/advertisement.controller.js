@@ -1,4 +1,4 @@
-import * as advertisementService from "../services/advertisement.service";
+import * as advertisementService from "../services/advertisement.service.js";
 
 export async function createAdvertisement(req, res) {
   try {
