@@ -1,4 +1,4 @@
-import User from "../db/models/user.model.js";
+import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -35,6 +35,7 @@ export async function registerUser(req, res) {
       .json({ token, user: { email: newUser.email, role: newUser.role } });
     console.log(req.body);
   } catch (error) {
+    console.log(error);
     res.status(500).json({ msg: "Server error" });
   }
 }

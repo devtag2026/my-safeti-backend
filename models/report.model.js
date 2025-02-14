@@ -1,0 +1,47 @@
+import mongoose, { Schema } from 'mongoose';
+
+const ReportSchema = new Schema(
+  {
+    vehicleRegistration: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    date: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    },
+    location: {
+      type: String,
+      required: true,
+    },
+    incidentType: {
+      type: String,
+      enum: ['Speeding', 'Running Red Light', 'Reckless Driving', 'Tailgating', 'Other'],
+      required: true,
+    },
+    description: {
+      type: String,
+      required: false,
+    },
+    mediaFlag: {
+      type: Boolean,
+      default: false,
+    },
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending',
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+const Report = mongoose.model('Report', ReportSchema);
+export default Report;

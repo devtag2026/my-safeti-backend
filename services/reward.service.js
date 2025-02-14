@@ -1,5 +1,5 @@
-import Reward from "../db/models/reward.model.js";
-import Report from "../db/models/report.model.js";
+import Reward from "../models/reward.model.js";
+import Report from "../models/report.model.js";
 
 export async function createReward(data) {
   try {

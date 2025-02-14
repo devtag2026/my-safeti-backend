@@ -1,0 +1,32 @@
+import mongoose, { Schema, Document, Model } from 'mongoose';
+
+const AdvertisementSchema = new Schema(
+  {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    title: {
+      type: String,
+      required: true,
+    },
+    description: {
+      type: String,
+      required: true,
+    },
+    imageUrl: {
+      type: String,
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: ['active', 'inactive'],
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+const Advertisement = mongoose.model('Advertisement', AdvertisementSchema);
+export default Advertisement;

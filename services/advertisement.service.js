@@ -1,4 +1,4 @@
-import Advertisement from "../db/models/advertisement.model.js";
+import Advertisement from "../models/advertisement.model.js";
 
 export async function createAdvertisement(data) {
   try {
