@@ -1,6 +1,4 @@
 import jwt from 'jsonwebtoken';
-import dotenv from 'dotenv';
-dotenv.config();
 
 const fetchUser = (req, res, next) => {
   const token = req.header("authorization");

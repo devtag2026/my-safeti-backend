@@ -6,8 +6,14 @@ export async function createReport(data) {
   return newReport;
 }
 
-export async function getAllReports(userId) {
+export async function getUserReports(userId) {
   const reports = await Report.find({ userId });
+  if (!reports) return [];
+  return reports;
+}
+
+export async function getAllReports(userId) {
+  const reports = await Report.find();
   if (!reports) return [];
   return reports;
 }

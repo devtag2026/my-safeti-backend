@@ -26,3 +26,28 @@ export async function updateUser(id, body) {
     return error;
   }
 }
+
+export const updateClientApprovalStatus = async (userId, status) => {
+  console.log(status);
+  if (!["approved", "pending", "rejected"].includes(status)) {
+    throw new Error("Invalid status value");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { approvalStatus: status },
+    { new: true }
+  );
+  if (!user) throw new Error("User not found");
+
+  return user;
+};
+
+export async function getAllUsers() {
+  try {
+    const user = await User.find();
+    return user;
+  } catch (error) {
+    return error;
+  }
+}

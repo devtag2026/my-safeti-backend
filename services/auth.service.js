@@ -61,7 +61,14 @@ export async function loginUser(req, res) {
       expiresIn: "1h",
     });
 
-    res.json({ token, user: { email: user.email, role: user.role } });
+    res.json({
+      token,
+      user: {
+        email: user.email,
+        role: user.role,
+        approvalStatus: user.approvalStatus,
+      },
+    });
   } catch (error) {
     res.status(500).json({ msg: "Server error" });
   }

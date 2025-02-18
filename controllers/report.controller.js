@@ -13,9 +13,19 @@ export async function createReport(req, res) {
   }
 }
 
+export async function getUserReports(req, res) {
+  try {
+    const reports = await reportService.getUserReports(req.user.id);
+    return res.status(200).json({ reports });
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
 export async function getAllReports(req, res) {
   try {
-    const reports = await reportService.getAllReports(req.user.id);
+    const reports = await reportService.getAllReports();
     return res.status(200).json({ reports });
   } catch (error) {
     console.error(`Error: ${error.message}`);
