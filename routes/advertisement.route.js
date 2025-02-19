@@ -1,12 +1,12 @@
 import { Router } from "express";
 const router = Router();
 import * as advertisementController from "../controllers/advertisement.controller.js";
-import fetchUser from "../middlewares/fetchUser.js";
+import authenticateUser from "../middlewares/authenticateUser.middleware.js";
 
-router.post("", fetchUser, advertisementController.createAdvertisement);
-router.get("", fetchUser, advertisementController.getAdvertisements);
-router.get("/:id", fetchUser, advertisementController.getAdvertisement);
-router.put("/:id", fetchUser, advertisementController.updateAdvertisement);
-router.delete("/:id", fetchUser, advertisementController.deleteAdvertisement);
+router.post("", authenticateUser, advertisementController.createAdvertisement);
+router.get("", authenticateUser, advertisementController.getAdvertisements);
+router.get("/:id", authenticateUser, advertisementController.getAdvertisement);
+router.put("/:id", authenticateUser, advertisementController.updateAdvertisement);
+router.delete("/:id", authenticateUser, advertisementController.deleteAdvertisement);
 
 export default router;

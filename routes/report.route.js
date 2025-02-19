@@ -1,13 +1,13 @@
 import { Router } from "express";
 const router = Router();
 import * as reportController from "../controllers/report.controller.js";
-import fetchUser from "../middlewares/fetchUser.js";
+import authenticateUser from "../middlewares/authenticateUser.middleware.js";
 
-router.post("", fetchUser, reportController.createReport);
-router.get("", fetchUser, reportController.getUserReports);
-router.get("/all", fetchUser, reportController.getAllReports);
-router.get("/:id", fetchUser, reportController.getReport);
-router.put("/:id", fetchUser, reportController.updateReport);
-router.delete("/:id", fetchUser, reportController.deleteReport);
+router.post("", authenticateUser, reportController.createReport);
+router.get("", authenticateUser, reportController.getUserReports);
+router.get("/all", authenticateUser, reportController.getAllReports);
+router.get("/:id", authenticateUser, reportController.getReport);
+router.put("/:id", authenticateUser, reportController.updateReport);
+router.delete("/:id", authenticateUser, reportController.deleteReport);
 
 export default router;

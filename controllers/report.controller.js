@@ -5,7 +5,6 @@ export async function createReport(req, res) {
     const data = { ...req.body, userId: req.user.id };
     const report = await reportService.createReport(data);
 
-    console.log(report);
     return res.status(201).json({ report });
   } catch (error) {
     console.error(`Error: ${error.message}`);
@@ -15,6 +14,7 @@ export async function createReport(req, res) {
 
 export async function getUserReports(req, res) {
   try {
+    console.log(req.user);
     const reports = await reportService.getUserReports(req.user.id);
     return res.status(200).json({ reports });
   } catch (error) {

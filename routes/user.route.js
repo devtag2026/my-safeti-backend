@@ -1,11 +1,10 @@
 import { Router } from "express";
-const router = Router();
 import * as userController from "../controllers/user.controller.js";
-import fetchUser from "../middlewares/fetchUser.js";
+import authenticateUser from "../middlewares/authenticateUser.middleware.js";
 
-router.get("/me", fetchUser, userController.getUser);
-router.get("/all", fetchUser, userController.getAllUsers);
-router.put("/me", fetchUser, userController.updateUser);
-router.put("/client-status/:id", userController.changeClientStatus);
+const router = Router();
+router.get("/", authenticateUser, userController.getUser);
+router.get("/all", authenticateUser, userController.getAllUsers);
+router.patch("/", authenticateUser, userController.updateUser);
 
 export default router;
