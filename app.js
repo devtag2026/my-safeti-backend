@@ -12,7 +12,7 @@ import advertisementRoutes from "./routes/advertisement.route.js";
 import rewardRoutes from "./routes/reward.route.js";
 import reportRoutes from "./routes/report.route.js";
 import transactionRoutes from "./routes/transaction.route.js";
-import mediaRequestRouter from "./routes/mediaRequest.route.js"
+import mediaRequestRouter from "./routes/mediaRequest.route.js";
 
 const app = express();
 app.use(express.json());

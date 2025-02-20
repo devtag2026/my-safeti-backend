@@ -1,7 +1,7 @@
 import { Router } from "express";
 import * as mediaRequestController from "../controllers/mediaRequest.controller.js";
 import authenticateUser from "../middlewares/authenticateUser.middleware.js";
-import upload from "../middlewares/upload.middleware.js";
+import handleUpload from "../middlewares/upload.middleware.js";
 
 const router = Router();
 
@@ -17,12 +17,20 @@ router.get(
   authenticateUser,
   mediaRequestController.getPendingUploads
 );
+
+router.get(
+  "/uploaded",
+  authenticateUser,
+  mediaRequestController.getUploadedMediaRequests
+);
+
 router.post(
   "/upload/:id",
   authenticateUser,
-  upload.single("file"),
+  handleUpload,
   mediaRequestController.uploadMedia
 );
+
 router.patch(
   "/:id/status",
   authenticateUser,

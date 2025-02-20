@@ -47,18 +47,30 @@ export async function getPendingUploads(req, res) {
 
 export async function uploadMedia(req, res) {
   try {
-    // console.log(req);
-    const mediaUrl = `/uploads/${req.file.filename}`;
-    const mediaRequest = await mediaRequestService.uploadMedia(
-      req.params.id,
-      mediaUrl,
-      req.user.id
+    const { id } = req.params;
+    const mediaFiles = req.files;
+    const fileUrls = mediaFiles.map((file) => file.path);
+
+    const updatedMediaRequest = await mediaRequestService.uploadMedia(
+      id,
+      fileUrls
     );
-    res.status(200).json(mediaRequest);
+    res.status(200).json(updatedMediaRequest);
   } catch (error) {
+    console.error("Error uploading media:", error.message);
     res.status(500).json({ message: error.message });
   }
 }
+
+export const getUploadedMediaRequests = async (req, res) => {
+  try {
+    const mediaRequests = await mediaRequestService.getAllUploadedMedia();
+    return res.status(200).json(mediaRequests);
+  } catch (error) {
+    console.error("Error in controller:", error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 export async function changeMediaStatus(req, res) {
   try {
