@@ -24,7 +24,7 @@ app.get("/", (req, res) => {
 });
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
-app.use("/api/advertisement", advertisementRoutes);
+app.use("/api/advertisements", advertisementRoutes);
 app.use("/api/reward", rewardRoutes);
 app.use("/api/report", reportRoutes);
 app.use("/api/transaction", transactionRoutes);

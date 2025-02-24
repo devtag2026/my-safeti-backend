@@ -27,7 +27,7 @@ router.get(
 router.post(
   "/upload/:id",
   authenticateUser,
-  handleUpload,
+  handleUpload("media_uploads", 10, 10),
   mediaRequestController.uploadMedia
 );
 

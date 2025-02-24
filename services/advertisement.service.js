@@ -1,50 +1,41 @@
 import Advertisement from "../models/advertisement.model.js";
 
-export async function createAdvertisement(data) {
+// ✅ Get all active advertisements
+export const getActiveAdvertisements = async () => {
   try {
-    const newAd = new Advertisement(data);
-    return await newAd.save();
-  } catch (error) {
-    res.status(500).json({ msg: "Server Error", error });
-  }
-}
-
-export async function getAdvertisements(userId) {
-  try {
-    const advertisements = await Advertisement.find({ userId });
-    return advertisements;
-  } catch (error) {
-    res.status(500).json({ msg: "Server Error", error });
-  }
-}
-
-export async function getAdvertisement(id) {
-  try {
-    const advertisement = await Advertisement.findById(id);
-    if (!advertisement) {
-      return null;
-    }
-    return advertisement;
-  } catch (error) {
-    res.status(500).json({ msg: "Server Error", error });
-  }
-}
-
-export async function updateAdvertisement(id, body) {
-  try {
-    const updateAd = await Advertisement.findByIdAndUpdate(id, body, {
-      new: true,
+    const currentDate = new Date();
+    return await Advertisement.find({
+      active: true,
+      expiryDate: { $gte: currentDate },
     });
-    return updateAd;
   } catch (error) {
-    res.status(500).json({ msg: "Server Error", error });
+    throw new Error("Error fetching advertisements");
   }
-}
+};
 
-export async function deleteAdvertisement(id) {
+// ✅ Create a new advertisement
+export const createAdvertisement = async (data) => {
+  try {
+    return await Advertisement.create(data);
+  } catch (error) {
+    throw new Error("Error creating advertisement");
+  }
+};
+
+// ✅ Update an advertisement
+export const updateAdvertisement = async (id, data) => {
+  try {
+    return await Advertisement.findByIdAndUpdate(id, data, { new: true });
+  } catch (error) {
+    throw new Error("Error updating advertisement");
+  }
+};
+
+// ✅ Delete an advertisement
+export const deleteAdvertisement = async (id) => {
   try {
     return await Advertisement.findByIdAndDelete(id);
   } catch (error) {
-    res.status(500).json({ msg: "Server Error", error });
+    throw new Error("Error deleting advertisement");
   }
-}
+};
