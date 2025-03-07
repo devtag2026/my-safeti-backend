@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 export async function registerUser(req, res) {
-  const { email, password, role } = req.body;
+  const { fullName, email, password, role } = req.body;
 
   try {
     const userExists = await User.findOne({ email });
@@ -13,6 +13,7 @@ export async function registerUser(req, res) {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = new User({
+      fullName,
       email,
       password: hashedPassword,
       role,
@@ -25,18 +26,18 @@ export async function registerUser(req, res) {
         .status(500)
         .json({ msg: "Server error: JWT secret not defined" });
     }
-    const data = { id: newUser._id, email: newUser.email, role: newUser.role };
+    const data = { id: newUser._id, fullName: newUser.fullName, email: newUser.email, role: newUser.role };
     const token = jwt.sign(data, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
     res
       .status(201)
-      .json({ token, user: { email: newUser.email, role: newUser.role } });
+      .json({ token, user: { fullName: newUser.fullName, email: newUser.email, role: newUser.role } });
     console.log(req.body);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ msg: "Server error" });
+    res.status(500).json({ msg: "Error in registering user " });
   }
 }
 
