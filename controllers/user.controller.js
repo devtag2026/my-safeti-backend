@@ -30,6 +30,7 @@ export async function getAllUsers(req, res) {
 export async function updateUser(req, res) {
   try {
     const userId = req.params.id || req.user.id;
+
     const updatedUser = await userService.updateUser(userId, req.body);
 
     if (!updatedUser) {
@@ -38,6 +39,7 @@ export async function updateUser(req, res) {
 
     res.status(200).json(updatedUser);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(400).json({ message: error.message });
   }
 }
+

@@ -7,7 +7,7 @@ router.post("", authenticateUser, reportController.createReport);
 router.get("", authenticateUser, reportController.getUserReports);
 router.get("/all", authenticateUser, reportController.getAllReports);
 router.get("/stats", authenticateUser, reportController.getUserReportStats);
-router.get("/filter", authenticateUser, reportController.filterUserReports);
+router.get("/filter", authenticateUser, reportController.filterReports);
 
 router.get("/:id", authenticateUser, reportController.getReport);
 router.put("/:id", authenticateUser, reportController.updateReport);
