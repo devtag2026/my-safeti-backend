@@ -69,14 +69,12 @@ export async function updateReport(req, res) {
 
 export async function deleteReport(req, res) {
   try {
-    // Find the report first
     const report = await reportService.getReport(req.user.id, req.params.id);
 
     if (!report) {
       return res.status(404).json({ error: "Report not found" });
     }
 
-    // Check if status is pending
     if (report.status !== "pending") {
       return res.status(403).json({ error: "Only pending reports can be deleted" });
     }
