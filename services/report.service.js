@@ -74,37 +74,37 @@ export async function getUserReportStats(userId) {
   }
 }
 
-
-export async function filterUserReports(userId, filters) {
+export async function filterReports(filters) {
   try {
-    let query = { userId };
+    const query = {};
 
-    if (filters.vehicleRegistration) {
-      query.vehicleRegistration = { $regex: filters.vehicleRegistration, $options: "i" };
-    }
-    if (filters.date) {
-      query.date = { $gte: new Date(filters.date).setHours(0, 0, 0, 0) };
-    }
-    if (filters.location) {
-      query.location = { $regex: filters.location, $options: "i" };
-    }
-    if (filters.incidentType) {
-      query.incidentType = filters.incidentType;
-    }
-    if (filters.description) {
-      query.description = { $regex: filters.description, $options: "i" };
-    }
-    if (filters.mediaFlag !== undefined) {
-      query.mediaFlag = filters.mediaFlag;
-    }
     if (filters.status) {
       query.status = filters.status;
     }
 
-    const reports = await Report.find(query).sort({ createdAt: -1 });
+    if (filters.incidentType) {
+      query.incidentType = filters.incidentType;
+    }
+
+    if (filters.mediaFlag !== undefined) {
+      query.mediaFlag = filters.mediaFlag === "true"; // Convert string to boolean
+    }
+
+    if (filters.startDate || filters.endDate) {
+      query.date = {};
+      if (filters.startDate) {
+        query.date.$gte = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        query.date.$lte = new Date(filters.endDate);
+      }
+    }
+
+    const reports = await Report.find(query);
     return reports;
   } catch (error) {
     console.error(`Error filtering reports: ${error.message}`);
     throw error;
   }
 }
+

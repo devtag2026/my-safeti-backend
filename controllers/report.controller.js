@@ -101,13 +101,15 @@ export async function getUserReportStats(req, res) {
 }
 
 
-export async function filterUserReports(req, res) {
+export async function filterReports(req, res) {
   try {
-    const filters = req.query; // Get filter parameters from the query string
-    const reports = await reportService.filterUserReports(req.user.id, filters);
+    const filters = req.query; // Get filters from query parameters
+    const reports = await reportService.filterReports(filters);
     return res.status(200).json({ reports });
   } catch (error) {
     console.error(`Error: ${error.message}`);
     return res.status(500).json({ error: "Internal Server Error" });
   }
 }
+
+

@@ -10,7 +10,20 @@ export async function getAllUsers() {
 }
 
 export async function updateUser(userId, updateData) {
-  if (updateData.password) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  // If user wants to update password, validate old password first
+  if (updateData.oldPassword && updateData.password) {
+    const isMatch = await bcrypt.compare(updateData.oldPassword, user.password);
+    if (!isMatch) {
+      throw new Error("Incorrect old password.");
+    }
+
+    // Hash new password before updating
     const salt = await bcrypt.genSalt(10);
     updateData.password = await bcrypt.hash(updateData.password, salt);
   }
@@ -20,5 +33,4 @@ export async function updateUser(userId, updateData) {
     runValidators: true,
   }).select("-password");
 }
-
 
