@@ -20,3 +20,5 @@ export async function updateUser(userId, updateData) {
     runValidators: true,
   }).select("-password");
 }
+
+

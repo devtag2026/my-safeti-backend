@@ -48,24 +48,66 @@ export async function getReport(req, res) {
 
 export async function updateReport(req, res) {
   try {
-    const report = await reportService.updateReport(req.params.id, req.body);
+    const report = await reportService.getReport(req.user.id, req.params.id);
+
     if (!report) {
       return res.status(404).json({ error: "Report not found" });
     }
-    return res.status(200).json({ report });
+
+    if (report.status !== "pending") {
+      return res.status(403).json({ error: "Only pending reports can be updated" });
+    }
+
+    const updatedReport = await reportService.updateReport(req.params.id, req.body);
+    return res.status(200).json({ report: updatedReport });
   } catch (error) {
     console.error(`Error: ${error.message}`);
     return res.status(500).json({ error: "Internal Server Error" });
   }
 }
 
+
 export async function deleteReport(req, res) {
   try {
-    const report = await reportService.deleteReport(req.params.id);
+    // Find the report first
+    const report = await reportService.getReport(req.user.id, req.params.id);
+
     if (!report) {
       return res.status(404).json({ error: "Report not found" });
     }
-    return res.status(204).json();
+
+    // Check if status is pending
+    if (report.status !== "pending") {
+      return res.status(403).json({ error: "Only pending reports can be deleted" });
+    }
+
+    // Proceed with deletion
+    await reportService.deleteReport(req.params.id);
+    return res.status(204).send();
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
+
+
+export async function getUserReportStats(req, res) {
+  try {
+    const stats = await reportService.getUserReportStats(req.user.id);
+    return res.status(200).json(stats);
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
+
+export async function filterUserReports(req, res) {
+  try {
+    const filters = req.query; // Get filter parameters from the query string
+    const reports = await reportService.filterUserReports(req.user.id, filters);
+    return res.status(200).json({ reports });
   } catch (error) {
     console.error(`Error: ${error.message}`);
     return res.status(500).json({ error: "Internal Server Error" });
