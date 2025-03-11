@@ -113,3 +113,13 @@ export async function filterReports(req, res) {
 }
 
 
+// Fetch all reports stats (daily, weekly, monthly, last month, and change)
+export async function getTotalReports(req, res) {
+  try {
+    const stats = await reportService.getReportsStats();
+    return res.status(200).json(stats);
+  } catch (error) {
+    console.error("Error fetching reports:", error);
+    return res.status(500).json({ message: error.message });
+  }
+}

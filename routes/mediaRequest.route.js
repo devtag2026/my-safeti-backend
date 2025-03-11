@@ -24,6 +24,8 @@ router.get(
   mediaRequestController.getUploadedMediaRequests
 );
 
+router.get("/media-requests-stats", mediaRequestController.getMediaRequests);
+
 router.post(
   "/upload/:id",
   authenticateUser,

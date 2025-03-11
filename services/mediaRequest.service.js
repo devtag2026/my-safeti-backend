@@ -1,4 +1,5 @@
 import MediaRequest from "../models/mediaRequest.model.js";
+import { startOfDay, startOfWeek, startOfMonth, subMonths, endOfMonth } from "date-fns";
 
 export async function createMediaRequest(reportId, clientId) {
   return await MediaRequest.create({ report: reportId, requestedBy: clientId });
@@ -45,3 +46,51 @@ export const getAllUploadedMedia = async () => {
     .populate("uploadedBy");
   return mediaRequests;
 };
+
+
+// Fetch media requests (daily, weekly, monthly, last month, and change)
+
+// Count media requests based on filter
+export async function countMediaRequests(filter) {
+  return await MediaRequest.countDocuments(filter);
+}
+
+// Fetch media request stats (daily, weekly, monthly, last month, and change)
+export async function getMediaRequestsStats() {
+  try {
+    // Define time ranges
+    const today = startOfDay(new Date());
+    const startOfWeekDate = startOfWeek(new Date());
+    const startOfMonthDate = startOfMonth(new Date());
+    const lastMonthStart = startOfMonth(subMonths(new Date(), 1));
+    const lastMonthEnd = endOfMonth(subMonths(new Date(), 1));
+
+    // Fetch counts
+    const totalRequests = await countMediaRequests({});
+    const dailyRequests = await countMediaRequests({ createdAt: { $gte: today } });
+    const weeklyRequests = await countMediaRequests({ createdAt: { $gte: startOfWeekDate } });
+    const monthlyRequests = await countMediaRequests({ createdAt: { $gte: startOfMonthDate } });
+    const lastMonthRequests = await countMediaRequests({
+      createdAt: { $gte: lastMonthStart, $lte: lastMonthEnd },
+    });
+
+    // Calculate percentage change
+    const changePercentage = lastMonthRequests
+      ? (((monthlyRequests - lastMonthRequests) / lastMonthRequests) * 100).toFixed(2)
+      : 0;
+
+    return {
+      total: totalRequests,
+      daily: dailyRequests,
+      weekly: weeklyRequests,
+      monthly: monthlyRequests,
+      lastMonth: lastMonthRequests,
+      changePercentage,
+      positive: changePercentage >= 0,
+    };
+  } catch (error) {
+    throw new Error(`Error fetching media request stats: ${error.message}`);
+  }
+}
+
+export default { countMediaRequests, getMediaRequestsStats };

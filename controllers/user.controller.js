@@ -43,3 +43,14 @@ export async function updateUser(req, res) {
   }
 }
 
+
+export async function getNewSignups(req, res) {
+  try {
+    const stats = await userService.getNewSignupsStats();
+    res.status(200).json(stats);
+  } catch (error) {
+    console.error("Error fetching new signups:", error);
+    res.status(500).json({ message: error.message });
+  }
+}
+

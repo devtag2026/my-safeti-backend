@@ -9,6 +9,8 @@ router.get("/all", authenticateUser, reportController.getAllReports);
 router.get("/stats", authenticateUser, reportController.getUserReportStats);
 router.get("/filter", authenticateUser, reportController.filterReports);
 
+router.get("/total-reports", authenticateUser, reportController.getTotalReports);// for admin dashboard
+
 router.get("/:id", authenticateUser, reportController.getReport);
 router.put("/:id", authenticateUser, reportController.updateReport);
 router.delete("/:id", authenticateUser, reportController.deleteReport);
