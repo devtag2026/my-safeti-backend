@@ -48,7 +48,7 @@ export async function getReport(req, res) {
 
 export async function updateReport(req, res) {
   try {
-    const report = await reportService.getReport(req.user.id, req.params.id);
+    const report = await reportService.getReport(req.query.userId,req.query.reportId);
 
     if (!report) {
       return res.status(404).json({ error: "Report not found" });
