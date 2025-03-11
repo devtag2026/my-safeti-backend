@@ -1,4 +1,5 @@
 import Report from "../models/report.model.js";
+import { startOfDay, startOfWeek, startOfMonth, subMonths, endOfMonth } from "date-fns";
 
 export async function createReport(data) {
   const newReport = new Report(data);
@@ -108,3 +109,48 @@ export async function filterReports(filters) {
   }
 }
 
+
+// Fetch all reports stats (daily, weekly, monthly, last month, and change)
+
+// Count reports based on filter
+export async function countReports(filter) {
+  return await Report.countDocuments(filter);
+}
+
+// Fetch reports stats (daily, weekly, monthly, last month, and change)
+export async function getReportsStats() {
+  try {
+    // Define time ranges
+    const today = startOfDay(new Date());
+    const startOfWeekDate = startOfWeek(new Date());
+    const startOfMonthDate = startOfMonth(new Date());
+    const lastMonthStart = startOfMonth(subMonths(new Date(), 1));
+    const lastMonthEnd = endOfMonth(subMonths(new Date(), 1));
+
+    // Fetch counts
+    const totalReports = await countReports({});
+    const dailyReports = await countReports({ createdAt: { $gte: today } });
+    const weeklyReports = await countReports({ createdAt: { $gte: startOfWeekDate } });
+    const monthlyReports = await countReports({ createdAt: { $gte: startOfMonthDate } });
+    const lastMonthReports = await countReports({
+      createdAt: { $gte: lastMonthStart, $lte: lastMonthEnd },
+    });
+
+    // Calculate percentage change
+    const changePercentage = lastMonthReports
+      ? (((monthlyReports - lastMonthReports) / lastMonthReports) * 100).toFixed(2)
+      : 0;
+
+    return {
+      total: totalReports,
+      daily: dailyReports,
+      weekly: weeklyReports,
+      monthly: monthlyReports,
+      lastMonth: lastMonthReports,
+      changePercentage,
+      positive: changePercentage >= 0,
+    };
+  } catch (error) {
+    throw new Error(`Error fetching reports stats: ${error.message}`);
+  }
+}

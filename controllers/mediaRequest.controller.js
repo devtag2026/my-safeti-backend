@@ -83,3 +83,16 @@ export async function changeMediaStatus(req, res) {
     res.status(500).json({ message: error.message });
   }
 }
+
+// Fetch media request stats (daily, weekly, monthly, last month, and change)
+
+
+export async function getMediaRequests(req, res) {
+  try {
+    const stats = await mediaRequestService.getMediaRequestsStats();
+    return res.status(200).json(stats);
+  } catch (error) {
+    console.error("Error fetching media requests:", error);
+    return res.status(500).json({ message: error.message });
+  }
+}
