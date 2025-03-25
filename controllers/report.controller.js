@@ -2,12 +2,14 @@ import * as reportService from "../services/report.service.js";
 
 export async function createReport(req, res) {
   try {
+    // console.log("in create report")
+    // console.log(req.body)
     const data = { ...req.body, userId: req.user.id };
     const report = await reportService.createReport(data);
 
     return res.status(201).json({ report });
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(error);
     return res.status(500).json({ error: "Internal Server Error" });
   }
 }

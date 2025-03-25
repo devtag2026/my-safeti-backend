@@ -1,11 +1,105 @@
-import mongoose, { Schema } from 'mongoose';
+import mongoose, { Schema } from "mongoose";
+
+const VehicleSchema = new Schema({
+  registration: {
+    type: String,
+  },
+  registrationState: {
+    type: String,
+    enum: [
+      "ACT",
+      "NSW",
+      "NT",
+      "QLD",
+      "SA",
+      "TAS",
+      "VIC",
+      "WA",
+      "HEAVY VEHICLE",
+      "OTHER",
+    ],
+    default: "NSW",
+  },
+  make: {
+    type: String,
+  },
+  model: {
+    type: String,
+  },
+  bodyType: {
+    type: String,
+    enum: [
+      "Sedan",
+      "Utility",
+      "Wagon",
+      "Motorcycle",
+      "Hatchback",
+      "Coupe",
+      "Trailer",
+      "Other",
+    ],
+    default: "Sedan",
+  },
+  identifyingFeatures: {
+    type: String,
+    default: "",
+  },
+  isRegistrationVisible: {
+    type: String,
+    enum: ["Yes", "No", "Unknown"],
+    default: "Unknown",
+  },
+});
 
 const ReportSchema = new Schema(
   {
-    vehicleRegistration: {
+    name: {
       type: String,
       required: true,
-      unique: true,
+    },
+    email: {
+      type: String,
+      required: true,
+    },
+    phone: {
+      type: String,
+      required: true,
+    },
+    incidentType: {
+      type: String,
+      enum: [
+        "Speeding",
+        "Running Red Light",
+        "Reckless Driving",
+        "Tailgating",
+        "Other",
+      ],
+      required: true,
+    },
+    vehicleType: {
+      type: String,
+      enum: ["Car", "Truck", "Motorcycle", "Bus", "Other"],
+      required: true,
+    },
+    description: {
+      type: String,
+      default: "",
+    },
+    hasDashcam: {
+      type: Boolean,
+      default: false,
+    },
+    hasAudio: {
+      type: Boolean,
+      default: false,
+    },
+    canProvideFootage: {
+      type: Boolean,
+      default: false,
+    },
+    acceptTerms: {
+      type: Boolean,
+      required: true,
     },
     date: {
       type: Date,
@@ -16,32 +110,48 @@ const ReportSchema = new Schema(
       type: String,
       required: true,
     },
-    incidentType: {
+    streetNumber: {
       type: String,
-      enum: ['Speeding', 'Running Red Light', 'Reckless Driving', 'Tailgating', 'Other'],
+      default: "",
+    },
+    crossStreet: {
+      type: String,
+      default: "",
+    },
+    suburb: {
+      type: String,
       required: true,
     },
-    description: {
+    state: {
       type: String,
-      required: false,
+      enum: [
+        "ACT",
+        "NSW",
+        "NT",
+        "QLD",
+        "SA",
+        "TAS",
+        "VIC",
+        "WA",
+        "HEAVY VEHICLE",
+        "OTHER",
+      ],
+      default: "NSW",
     },
-    mediaFlag: {
-      type: Boolean,
-      default: false,
-    },
+    vehicles: [VehicleSchema],
     status: {
       type: String,
-      enum: ['pending', 'approved', 'rejected'],
-      default: 'pending',
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
     },
     userId: {
       type: Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
       required: true,
     },
   },
   { timestamps: true }
 );
 
-const Report = mongoose.model('Report', ReportSchema);
+const Report = mongoose.model("Report", ReportSchema);
 export default Report;
