@@ -1,5 +1,11 @@
 import MediaRequest from "../models/mediaRequest.model.js";
-import { startOfDay, startOfWeek, startOfMonth, subMonths, endOfMonth } from "date-fns";
+import {
+  startOfDay,
+  startOfWeek,
+  startOfMonth,
+  subMonths,
+  endOfMonth,
+} from "date-fns";
 
 export async function createMediaRequest(reportId, clientId) {
   return await MediaRequest.create({ report: reportId, requestedBy: clientId });
@@ -7,10 +13,17 @@ export async function createMediaRequest(reportId, clientId) {
 
 export async function getMediaRequestsForUser(userId) {
   return await MediaRequest.find()
-    .populate({
-      path: "report",
-      match: { userId: userId },
-    })
+    .populate([
+      {
+        path: "report",
+        match: { userId: userId },
+      },
+      {
+        path: "requestedBy",
+        select: "fullName email role",
+      }
+    ]
+    )
     .then((requests) => requests.filter((request) => request.report !== null));
 }
 
@@ -47,7 +60,6 @@ export const getAllUploadedMedia = async () => {
   return mediaRequests;
 };
 
-
 // Fetch media requests (daily, weekly, monthly, last month, and change)
 
 // Count media requests based on filter
@@ -67,16 +79,25 @@ export async function getMediaRequestsStats() {
 
     // Fetch counts
     const totalRequests = await countMediaRequests({});
-    const dailyRequests = await countMediaRequests({ createdAt: { $gte: today } });
-    const weeklyRequests = await countMediaRequests({ createdAt: { $gte: startOfWeekDate } });
-    const monthlyRequests = await countMediaRequests({ createdAt: { $gte: startOfMonthDate } });
+    const dailyRequests = await countMediaRequests({
+      createdAt: { $gte: today },
+    });
+    const weeklyRequests = await countMediaRequests({
+      createdAt: { $gte: startOfWeekDate },
+    });
+    const monthlyRequests = await countMediaRequests({
+      createdAt: { $gte: startOfMonthDate },
+    });
     const lastMonthRequests = await countMediaRequests({
       createdAt: { $gte: lastMonthStart, $lte: lastMonthEnd },
     });
 
     // Calculate percentage change
     const changePercentage = lastMonthRequests
-      ? (((monthlyRequests - lastMonthRequests) / lastMonthRequests) * 100).toFixed(2)
+      ? (
+          ((monthlyRequests - lastMonthRequests) / lastMonthRequests) *
+          100
+        ).toFixed(2)
       : 0;
 
     return {

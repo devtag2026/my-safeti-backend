@@ -23,6 +23,9 @@ const VehicleSchema = new Schema({
   make: {
     type: String,
   },
+  vehicleColour: {
+    type: String,
+  },
   model: {
     type: String,
   },
@@ -68,10 +71,12 @@ const ReportSchema = new Schema(
     incidentType: {
       type: String,
       enum: [
-        "Speeding",
-        "Running Red Light",
-        "Reckless Driving",
+        "Collision",
+        "Excessive Speed",
+        "Road Rage",
+        "Hoon Driving (Including burnouts, racing)",
         "Tailgating",
+        "Dangerous/Reckless Driving",
         "Other",
       ],
       required: true,
