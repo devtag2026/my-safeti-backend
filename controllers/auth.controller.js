@@ -12,6 +12,7 @@ export const registerUser = async (req, res) => {
 
 export const loginUser = async (req, res) => {
   try {
+    // console.log(req)
     return await authService.loginUser(req, res);
   } catch (error) {
     return res.status(500).json({ msg: "Server error" });

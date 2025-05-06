@@ -14,7 +14,7 @@ export async function getUserReports(userId) {
 }
 
 export async function getAllReports(userId) {
-  const reports = await Report.find();
+  const reports = await Report.find().populate("userId",'name customId');
   // if (!reports) return [];
   return reports;
 }

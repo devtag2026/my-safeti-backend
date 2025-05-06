@@ -1,3 +1,4 @@
+import Report from "../models/report.model.js";
 import * as reportService from "../services/report.service.js";
 
 export async function createReport(req, res) {
@@ -50,17 +51,25 @@ export async function getReport(req, res) {
 
 export async function updateReport(req, res) {
   try {
-    const report = await reportService.getReport(req.query.userId,req.query.reportId);
+    const report = await reportService.getReport(
+      req.query.userId,
+      req.query.reportId
+    );
 
     if (!report) {
       return res.status(404).json({ error: "Report not found" });
     }
 
     if (report.status !== "pending") {
-      return res.status(403).json({ error: "Only pending reports can be updated" });
+      return res
+        .status(403)
+        .json({ error: "Only pending reports can be updated" });
     }
 
-    const updatedReport = await reportService.updateReport(req.params.id, req.body);
+    const updatedReport = await reportService.updateReport(
+      req.params.id,
+      req.body
+    );
     return res.status(200).json({ report: updatedReport });
   } catch (error) {
     console.error(`Error: ${error.message}`);
@@ -68,6 +77,29 @@ export async function updateReport(req, res) {
   }
 }
 
+export async function addComment(req, res) {
+  const { id } = req.params;
+  const { adminComments } = req.body;
+
+  if (!adminComments) {
+    return res.status(400).json({ error: "Missing comment text" });
+  }
+
+  try {
+    const report = await Report.findById(id);
+    if (!report) {
+      return res.status(404).json({ error: "Report not found" });
+    }
+
+    report.adminComments = adminComments;
+    await report.save();
+
+    res.status(200).json({ message: "Comment added", report });
+  } catch (error) {
+    console.error("Error in addComment controller:", error);
+    res.status(500).json({ error: "Server error while adding comment" });
+  }
+}
 
 export async function deleteReport(req, res) {
   try {
@@ -78,7 +110,9 @@ export async function deleteReport(req, res) {
     }
 
     if (report.status !== "pending") {
-      return res.status(403).json({ error: "Only pending reports can be deleted" });
+      return res
+        .status(403)
+        .json({ error: "Only pending reports can be deleted" });
     }
 
     // Proceed with deletion
@@ -90,8 +124,6 @@ export async function deleteReport(req, res) {
   }
 }
 
-
-
 export async function getUserReportStats(req, res) {
   try {
     const stats = await reportService.getUserReportStats(req.user.id);
@@ -101,7 +133,6 @@ export async function getUserReportStats(req, res) {
     return res.status(500).json({ error: "Internal Server Error" });
   }
 }
-
 
 export async function filterReports(req, res) {
   try {
@@ -113,7 +144,6 @@ export async function filterReports(req, res) {
     return res.status(500).json({ error: "Internal Server Error" });
   }
 }
-
 
 // Fetch all reports stats (daily, weekly, monthly, last month, and change)
 export async function getTotalReports(req, res) {

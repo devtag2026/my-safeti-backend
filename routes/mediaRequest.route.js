@@ -6,6 +6,7 @@ import handleUpload from "../middlewares/upload.middleware.js";
 const router = Router();
 
 router.post("/request", authenticateUser, mediaRequestController.requestMedia);
+router.get("/getAllMediaRequests", authenticateUser, mediaRequestController.getAllMediaRequests);
 router.get("/", authenticateUser, mediaRequestController.getUserMediaRequests);
 router.get(
   "/client",

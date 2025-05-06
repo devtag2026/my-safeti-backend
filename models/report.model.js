@@ -56,6 +56,9 @@ const VehicleSchema = new Schema({
 
 const ReportSchema = new Schema(
   {
+    customId: {
+      type: Number,
+    },
     name: {
       type: String,
       required: true,
@@ -154,9 +157,31 @@ const ReportSchema = new Schema(
       ref: "User",
       required: true,
     },
+    adminComments: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true }
 );
+
+ReportSchema.pre("save", async function (next) {
+  const doc = this;
+  if (doc.isNew && !doc.customId) {
+    let unique = false;
+    let newId;
+
+    while (!unique) {
+      newId = Math.floor(100000 + Math.random() * 900000);
+      const existing = await mongoose.models.User.findOne({ customId: newId });
+      if (!existing) unique = true;
+    }
+
+    doc.customId = newId;
+  }
+
+  next();
+});
 
 const Report = mongoose.model("Report", ReportSchema);
 export default Report;

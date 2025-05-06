@@ -4,10 +4,12 @@ export async function requestMedia(req, res) {
   try {
     const mediaRequest = await mediaRequestService.createMediaRequest(
       req.body.reportId,
+      req.body.inquiryText,
       req.user.id
     );
     res.status(201).json(mediaRequest);
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: error.message });
   }
 }
@@ -39,6 +41,15 @@ export async function getPendingUploads(req, res) {
     const requests = await mediaRequestService.getMediaRequestsForUploader(
       req.user.id
     );
+    res.status(200).json(requests);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+export async function getAllMediaRequests(req, res) {
+  try {
+    const requests = await mediaRequestService.getAllMediaRequests();
     res.status(200).json(requests);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -85,7 +96,6 @@ export async function changeMediaStatus(req, res) {
 }
 
 // Fetch media request stats (daily, weekly, monthly, last month, and change)
-
 
 export async function getMediaRequests(req, res) {
   try {

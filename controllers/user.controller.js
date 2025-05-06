@@ -2,7 +2,7 @@ import * as userService from "../services/user.service.js";
 
 export async function getUser(req, res) {
   try {
-    console.log("User from req:", req.user);
+    // console.log("User from req:", req.user);
 
     if (!req.user || !req.user.id) {
       return res.status(401).json({ message: "Unauthorized - No user data found" });

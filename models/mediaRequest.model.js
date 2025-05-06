@@ -11,6 +11,10 @@ const MediaRequestSchema = new Schema(
       enum: ["pending", "uploaded", "approved", "rejected"],
       default: "pending",
     },
+    inquiryText: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true }
 );

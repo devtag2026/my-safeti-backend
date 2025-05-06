@@ -7,8 +7,16 @@ import {
   endOfMonth,
 } from "date-fns";
 
-export async function createMediaRequest(reportId, clientId) {
-  return await MediaRequest.create({ report: reportId, requestedBy: clientId });
+export async function createMediaRequest(reportId, inquiryText, clientId) {
+  return await MediaRequest.create({
+    report: reportId,
+    inquiryText,
+    requestedBy: clientId,
+  });
+}
+
+export async function getAllMediaRequests() {
+  return await MediaRequest.find().populate("report");
 }
 
 export async function getMediaRequestsForUser(userId) {
@@ -21,9 +29,8 @@ export async function getMediaRequestsForUser(userId) {
       {
         path: "requestedBy",
         select: "fullName email role",
-      }
-    ]
-    )
+      },
+    ])
     .then((requests) => requests.filter((request) => request.report !== null));
 }
 
