@@ -3,9 +3,9 @@ import mongoose, { Schema } from "mongoose";
 const MediaRequestSchema = new Schema(
   {
     report: { type: Schema.Types.ObjectId, ref: "Report", required: true },
-    requestedBy: { type: Schema.Types.ObjectId, ref: "User", required: true }, // Client who requested
-    uploadedBy: { type: Schema.Types.ObjectId, ref: "User" }, // User who uploaded media
-    mediaUrls: [{ type: String }], // Array to store multiple file URLs
+    requestedBy: [{ type: Schema.Types.ObjectId, ref: "User", required: true }],
+    uploadedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    mediaUrls: [{ type: String }],
     status: {
       type: String,
       enum: ["pending", "uploaded", "approved", "rejected"],

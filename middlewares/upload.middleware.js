@@ -21,7 +21,7 @@ const getUploadMiddleware = (folder, maxFiles = 10, maxSizeMB = 10) =>
   }).array("files", maxFiles);
 
 // Middleware function
-const handleUpload = (folder, maxFiles = 10, maxSizeMB = 10) => {
+const handleUpload = (folder, maxFiles = 10, maxSizeMB = 50) => {
   return (req, res, next) => {
     const upload = getUploadMiddleware(folder, maxFiles, maxSizeMB);
     upload(req, res, (error) => {

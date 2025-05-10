@@ -3,11 +3,19 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 export async function registerUser(req, res) {
-  const { fullName, email, password, role } = req.body;
+  const { fullName, email, phone, password, role, state } = req.body;
 
   try {
-    const userExists = await User.findOne({ email });
-    if (userExists) return res.status(400).json({ msg: "User already exists" });
+    const existingUser = await User.findOne({
+      $or: [{ email }, { phone }],
+    });
+
+    if (existingUser) {
+      const field = existingUser.email === email ? "email" : "phone";
+      return res
+        .status(400)
+        .json({ msg: `User with this ${field} already exists` });
+    }
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -15,8 +23,10 @@ export async function registerUser(req, res) {
     const newUser = new User({
       fullName,
       email,
+      phone,
       password: hashedPassword,
       role,
+      state,
     });
 
     await newUser.save();
@@ -26,28 +36,33 @@ export async function registerUser(req, res) {
         .status(500)
         .json({ msg: "Server error: JWT secret not defined" });
     }
-    const data = {
-      id: newUser._id,
-      fullName: newUser.fullName,
-      email: newUser.email,
-      role: newUser.role,
-    };
-    const token = jwt.sign(data, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
 
-    res.status(201).json({
-      token,
-      user: {
+    const token = jwt.sign(
+      {
+        id: newUser._id,
         fullName: newUser.fullName,
         email: newUser.email,
         role: newUser.role,
       },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    res.status(201).json({
+      token,
+      user: {
+        id: newUser._id,
+        fullName: newUser.fullName,
+        email: newUser.email,
+        phone: newUser.phone,
+        role: newUser.role,
+        state: newUser.state,
+        approvalStatus: newUser.approvalStatus,
+      },
     });
-    console.log(req.body);
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ msg: "Error in registering user " });
+    console.error("Register Error:", error);
+    res.status(500).json({ msg: "Error in registering user" });
   }
 }
 
