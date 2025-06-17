@@ -29,6 +29,10 @@ export async function registerUser(req, res) {
       state,
     });
 
+    if (role === "user") {
+      newUser.approvalStatus = "approved";
+    }
+
     await newUser.save();
 
     if (!process.env.JWT_SECRET) {
