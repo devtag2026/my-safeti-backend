@@ -1,9 +1,43 @@
 import Report from "../models/report.model.js";
-import { startOfDay, startOfWeek, startOfMonth, subMonths, endOfMonth } from "date-fns";
+import {
+  startOfDay,
+  startOfWeek,
+  startOfMonth,
+  subMonths,
+  endOfMonth,
+} from "date-fns";
+import { sendEmail } from "../utils/sendEmail.js";
 
 export async function createReport(data) {
   const newReport = new Report(data);
   await newReport.save();
+
+  const emailContent = `
+    <h2>Report Confirmation</h2>
+    <p>Hi ${data.name},</p>
+    <p>Thank you for submitting your report. Here’s a summary:</p>
+    <ul>
+      <li><strong>Incident Type:</strong> ${data.incidentType}</li>
+      <li><strong>Vehicle Type:</strong> ${data.vehicleType}</li>
+      <li><strong>Location:</strong> ${data.location}, ${data.suburb}, ${
+    data.state
+  }</li>
+      <li><strong>Date:</strong> ${new Date(
+        data.date
+      ).toLocaleDateString()}</li>
+      <li><strong>Time:</strong> ${data.time || "N/A"}</li>
+      <li><strong>Description:</strong> ${data.description || "N/A"}</li>
+    </ul>
+    <p>We will review your report and notify you with any updates.</p>
+    <p>– SafeStreet Team</p>
+  `;
+
+  await sendEmail({
+    to: data.email,
+    subject: "SafeStreet Report Confirmation",
+    html: emailContent,
+  });
+
   return newReport;
 }
 
@@ -14,7 +48,7 @@ export async function getUserReports(userId) {
 }
 
 export async function getAllReports(userId) {
-  const reports = await Report.find().populate("userId",'name customId');
+  const reports = await Report.find().populate("userId", "name customId");
   // if (!reports) return [];
   return reports;
 }
@@ -33,8 +67,8 @@ export async function updateReport(id, data) {
     throw new Error("Report not found");
   }
 
-  if (report.status !== "pending") {
-    throw new Error("Only pending reports can be updated");
+  if (report.status === "rejected") {
+    data.status = "pending";
   }
 
   const updatedReport = await Report.findByIdAndUpdate(id, data, { new: true });
@@ -57,12 +91,17 @@ export async function deleteReport(id) {
   return { message: "Report deleted successfully" };
 }
 
-
 export async function getUserReportStats(userId) {
   try {
     const totalReports = await Report.countDocuments({ userId });
-    const pendingReports = await Report.countDocuments({ userId, status: "pending" });
-    const approvedReports = await Report.countDocuments({ userId, status: "approved" });
+    const pendingReports = await Report.countDocuments({
+      userId,
+      status: "pending",
+    });
+    const approvedReports = await Report.countDocuments({
+      userId,
+      status: "approved",
+    });
 
     const latestReport = await Report.findOne({ userId })
       .sort({ createdAt: -1 })
@@ -109,7 +148,6 @@ export async function filterReports(filters) {
   }
 }
 
-
 // Fetch all reports stats (daily, weekly, monthly, last month, and change)
 
 // Count reports based on filter
@@ -130,15 +168,22 @@ export async function getReportsStats() {
     // Fetch counts
     const totalReports = await countReports({});
     const dailyReports = await countReports({ createdAt: { $gte: today } });
-    const weeklyReports = await countReports({ createdAt: { $gte: startOfWeekDate } });
-    const monthlyReports = await countReports({ createdAt: { $gte: startOfMonthDate } });
+    const weeklyReports = await countReports({
+      createdAt: { $gte: startOfWeekDate },
+    });
+    const monthlyReports = await countReports({
+      createdAt: { $gte: startOfMonthDate },
+    });
     const lastMonthReports = await countReports({
       createdAt: { $gte: lastMonthStart, $lte: lastMonthEnd },
     });
 
     // Calculate percentage change
     const changePercentage = lastMonthReports
-      ? (((monthlyReports - lastMonthReports) / lastMonthReports) * 100).toFixed(2)
+      ? (
+          ((monthlyReports - lastMonthReports) / lastMonthReports) *
+          100
+        ).toFixed(2)
       : 0;
 
     return {

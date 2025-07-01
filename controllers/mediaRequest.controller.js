@@ -1,4 +1,5 @@
 import * as mediaRequestService from "../services/mediaRequest.service.js";
+import { sendEmail } from "../utils/sendEmail.js";
 
 export async function requestMedia(req, res) {
   try {
@@ -14,6 +15,35 @@ export async function requestMedia(req, res) {
   }
 }
 
+export async function sendEmailAndRequestMediaByAdmin(req, res) {
+  try {
+    const { reportId, subject, message, email } = req.body;
+    const inquiryText = "";
+
+    const emailResult = await sendEmail({
+      to: email,
+      subject,
+      html: message,
+    });
+
+    if (!emailResult.success) {
+      return res
+        .status(500)
+        .json({ message: "Email failed to send", error: emailResult.error });
+    }
+
+    const mediaRequest = await mediaRequestService.createMediaRequest(
+      reportId,
+      inquiryText,
+      req.user.id
+    );
+
+    res.status(201).json({ mediaRequest, emailSent: true });
+  } catch (error) {
+    console.error("sendEmailAndRequestMediaByAdmin error:", error);
+    res.status(500).json({ message: error.message });
+  }
+}
 export async function getUserMediaRequests(req, res) {
   try {
     const mediaRequests = await mediaRequestService.getMediaRequestsForUser(

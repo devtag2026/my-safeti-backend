@@ -37,7 +37,6 @@ export const sendEmail = async (req, res) => {
       subject: subject,
       html: `
             <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-              <h2>${subject}</h2>
               <p>${message}</p>
             </div>
           `,

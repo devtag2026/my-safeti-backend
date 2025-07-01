@@ -112,7 +112,10 @@ const ReportSchema = new Schema(
     date: {
       type: Date,
       required: true,
-      default: Date.now,
+    },
+    time: {
+      type: String,
+      required: true,
     },
     location: {
       type: String,

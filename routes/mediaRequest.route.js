@@ -40,4 +40,6 @@ router.patch(
   mediaRequestController.changeMediaStatus
 );
 
+router.post("/sendEmailAndRequestMediaByAdmin", authenticateUser, mediaRequestController.sendEmailAndRequestMediaByAdmin);
+
 export default router;

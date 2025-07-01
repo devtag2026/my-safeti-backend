@@ -17,7 +17,7 @@ export async function createReport(req, res) {
 
 export async function getUserReports(req, res) {
   try {
-    console.log(req.user);
+    // console.log(req.user);
     const reports = await reportService.getUserReports(req.user.id);
     return res.status(200).json({ reports });
   } catch (error) {
@@ -60,7 +60,7 @@ export async function updateReport(req, res) {
       return res.status(404).json({ error: "Report not found" });
     }
 
-    if (report.status !== "pending") {
+    if (report.status === "approved") {
       return res
         .status(403)
         .json({ error: "Only pending reports can be updated" });
@@ -72,7 +72,7 @@ export async function updateReport(req, res) {
     );
     return res.status(200).json({ report: updatedReport });
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${error}`);
     return res.status(500).json({ error: "Internal Server Error" });
   }
 }
@@ -150,6 +150,31 @@ export async function getTotalReports(req, res) {
   try {
     const stats = await reportService.getReportsStats();
     return res.status(200).json(stats);
+  } catch (error) {
+    console.error("Error fetching reports:", error);
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+export async function reportsForHeatMap(req, res) {
+  try {
+    const reports = await Report.find(
+      {},
+      {
+        _id: 1,
+        incidentType: 1,
+        date: 1,
+        location: 1,
+        streetNumber: 1,
+        crossStreet: 1,
+        suburb: 1,
+        state: 1,
+        description: 1,
+        vehicleType: 1,
+      }
+    );
+
+    return res.status(200).json(reports);
   } catch (error) {
     console.error("Error fetching reports:", error);
     return res.status(500).json({ message: error.message });
