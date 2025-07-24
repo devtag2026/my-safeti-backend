@@ -199,3 +199,66 @@ export async function getReportsStats() {
     throw new Error(`Error fetching reports stats: ${error.message}`);
   }
 }
+
+export const getReportStatsForHome = async (req, res) => {
+  try {
+    const totalReports = await Report.countDocuments();
+    const highRiskDrivers = await Report.countDocuments({
+      incidentType: {
+        $in: [
+          "Excessive Speed",
+          "Road Rage",
+          "Hoon Driving (Including burnouts, racing)",
+          "Tailgating",
+          "Dangerous/Reckless Driving",
+        ],
+      },
+    });
+
+    const insurancePartners = 15;
+    const incidentReduction = 8;
+
+    return res.status(200).json({
+      totalReports,
+      highRiskDrivers,
+      insurancePartners,
+      incidentReduction,
+    });
+  } catch (error) {
+    console.error("Failed to get report stats:", error);
+    return res.status(500).json({ message: "Failed to fetch statistics" });
+  }
+};
+
+export const addWitnessInfo = async (req, res) => {
+  try {
+    const reportId = req.params.id;
+    const { info, contactEmail } = req.body;
+
+    if (!info || info.trim() === "") {
+      return res
+        .status(400)
+        .json({ error: "Witness information is required." });
+    }
+
+    const report = await Report.findById(reportId);
+    if (!report) {
+      return res.status(404).json({ error: "Report not found." });
+    }
+
+    report.witnessInfo.push({
+      info: info.trim(),
+      contactEmail: contactEmail?.trim() || null, 
+      submittedAt: new Date(),
+    });
+
+    await report.save();
+
+    return res
+      .status(200)
+      .json({ message: "Witness info added successfully." });
+  } catch (err) {
+    console.error("Error adding witness info:", err);
+    return res.status(500).json({ error: "Failed to add witness info." });
+  }
+};

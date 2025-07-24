@@ -54,6 +54,24 @@ const VehicleSchema = new Schema({
   },
 });
 
+const WitnessInfoSchema = new Schema(
+  {
+    info: {
+      type: String,
+      required: true,
+    },
+    contactEmail: {
+      type: String,
+      default: null,
+    },
+    dateSubmitted: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
+
 const ReportSchema = new Schema(
   {
     customId: {
@@ -80,6 +98,7 @@ const ReportSchema = new Schema(
         "Hoon Driving (Including burnouts, racing)",
         "Tailgating",
         "Dangerous/Reckless Driving",
+        "Request For Information",
         "Other",
       ],
       required: true,
@@ -164,6 +183,10 @@ const ReportSchema = new Schema(
       type: String,
       default: "",
     },
+    witnessInfo: {
+      type: [WitnessInfoSchema],
+      default: [],
+    },
   },
   { timestamps: true }
 );
@@ -176,7 +199,7 @@ ReportSchema.pre("save", async function (next) {
 
     while (!unique) {
       newId = Math.floor(100000 + Math.random() * 900000);
-      const existing = await mongoose.models.User.findOne({ customId: newId });
+      const existing = await mongoose.models.Report.findOne({ customId: newId });
       if (!existing) unique = true;
     }
 
