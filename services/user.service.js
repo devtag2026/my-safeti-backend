@@ -12,8 +12,10 @@ export async function getUser(id) {
   return await User.findById(id).select("-password");
 }
 
-export async function getAllUsers() {
-  return await User.find({ role: { $ne: "admin" } }).select("-password");
+export async function getAllClientsAndAdmins() {
+  return await User.find({
+    role: { $in: ["admin", "client"] },
+  }).select("-password");
 }
 
 export async function updateUser(userId, updateData) {
@@ -89,4 +91,67 @@ export async function getNewSignupsStats() {
   } catch (error) {
     throw new Error(`Error fetching signup stats: ${error.message}`);
   }
+}
+
+export async function createUserByAdmin(requestingUser, data) {
+  if (requestingUser.role !== "super-admin") {
+    throw new Error("Access denied: only super-admin can create users");
+  }
+
+  const { fullName, email, password, role } = data;
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new Error("User with this email already exists");
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+
+  const newUser = new User({
+    fullName,
+    email,
+    password: hashedPassword,
+    role,
+  });
+
+  await newUser.save();
+
+  return {
+    id: newUser._id,
+    fullName: newUser.fullName,
+    email: newUser.email,
+    role: newUser.role,
+    status: newUser.status,
+  };
+}
+
+export async function updateUserByAdmin(requestingUser, userId, data) {
+  if (requestingUser.role !== "super-admin") {
+    throw new Error("Access denied: only super-admin can update users");
+  }
+
+  const { fullName, email, role, status } = data;
+  const updateData = {};
+
+  if (fullName) updateData.fullName = fullName;
+  if (email) updateData.email = email;
+  if (role) updateData.role = role;
+  if (status) updateData.status = status;
+
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { $set: updateData },
+    { new: true, runValidators: true }
+  ).select("-password");
+
+  return updatedUser;
+}
+
+export async function deleteUserByAdmin(requestingUser, userId) {
+  if (requestingUser.role !== "super-admin") {
+    throw new Error("Access denied: only super-admin can delete users");
+  }
+
+  const deletedUser = await User.findByIdAndDelete(userId).select("-password");
+  return deletedUser;
 }

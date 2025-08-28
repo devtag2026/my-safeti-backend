@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 export async function registerUser(req, res) {
-  const { fullName, email, phone, password, role, state } = req.body;
+  const { fullName, email, phone, password, state } = req.body;
 
   try {
     const existingUser = await User.findOne({
@@ -25,13 +25,8 @@ export async function registerUser(req, res) {
       email,
       phone,
       password: hashedPassword,
-      role,
       state,
     });
-
-    if (role === "user") {
-      newUser.approvalStatus = "approved";
-    }
 
     await newUser.save();
 
@@ -61,7 +56,7 @@ export async function registerUser(req, res) {
         phone: newUser.phone,
         role: newUser.role,
         state: newUser.state,
-        approvalStatus: newUser.approvalStatus,
+        status: newUser.status,
       },
     });
   } catch (error) {
@@ -104,7 +99,7 @@ export async function loginUser(req, res) {
         fullName: user.fullName,
         email: user.email,
         role: user.role,
-        approvalStatus: user.approvalStatus,
+        status: user.status,
       },
     });
   } catch (error) {

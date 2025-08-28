@@ -16,7 +16,6 @@ const UserSchema = new Schema(
     },
     phone: {
       type: String,
-      required: true,
       unique: true,
     },
     password: {
@@ -25,17 +24,16 @@ const UserSchema = new Schema(
     },
     state: {
       type: String,
-      required: true,
     },
     role: {
       type: String,
-      enum: ["user", "admin", "client"],
-      required: true,
+      enum: ["user", "admin", "super-admin", "client"],
+      default: "user",
     },
-    approvalStatus: {
+    status: {
       type: String,
-      enum: ["approved", "pending", "rejected"],
-      default: "pending",
+      enum: ["active", "inactive"],
+      default: "active",
     },
   },
   { timestamps: true }
