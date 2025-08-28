@@ -159,7 +159,7 @@ export async function getTotalReports(req, res) {
 export async function reportsForHeatMap(req, res) {
   try {
     const reports = await Report.find(
-      {},
+      { status: "approved" },
       {
         _id: 1,
         incidentType: 1,

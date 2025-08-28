@@ -43,12 +43,33 @@ export async function getMediaRequestsForUploader(userId) {
 }
 
 export const uploadMedia = async (requestId, fileUrls) => {
-  const mediaRequest = await MediaRequest.findByIdAndUpdate(
+  const mediaRequest = await MediaRequest.findById(requestId);
+
+  if (!mediaRequest) {
+    throw new Error("Media request not found");
+  }
+
+  let update = {};
+
+  if (mediaRequest.status === "rejected") {
+    update = {
+      mediaUrls: fileUrls,
+      status: "uploaded",
+    };
+  } else {
+    update = {
+      $push: { mediaUrls: { $each: fileUrls } },
+      status: "uploaded",
+    };
+  }
+
+  const updatedMediaRequest = await MediaRequest.findByIdAndUpdate(
     requestId,
-    { $push: { mediaUrls: { $each: fileUrls } }, status: "uploaded" },
+    update,
     { new: true }
   );
-  return mediaRequest;
+
+  return updatedMediaRequest;
 };
 
 export async function updateMediaStatus(requestId, status) {

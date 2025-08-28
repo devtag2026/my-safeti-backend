@@ -1,5 +1,6 @@
 import * as mediaRequestService from "../services/mediaRequest.service.js";
 import { sendEmail } from "../utils/sendEmail.js";
+import Report from "../models/report.model.js"; 
 
 export async function requestMedia(req, res) {
   try {
@@ -8,6 +9,39 @@ export async function requestMedia(req, res) {
       req.body.inquiryText,
       req.user.id
     );
+
+    const report = await Report.findById(req.body.reportId).populate(
+      "userId",
+      "email fullName"
+    );
+    
+    if (!report || !report.userId) {
+      return res.status(404).json({ message: "Report or owner not found" });
+    }
+
+    const subject = "Media Request Notification";
+    const message = `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+        <h2>Congratulations 🎉</h2>
+        <p>An agency has requested your media.</p>
+        <p>
+          In order to receive your reward, please 
+          <a href="${process.env.CLIENT_URL}/media-requests" 
+             style="color: #2563eb; text-decoration: underline;">
+            click here to upload your media
+          </a> 
+          or head to your account and upload it.
+        </p>
+        <p>Thank you for helping make our streets safer 🚦</p>
+      </div>
+    `;
+
+    await sendEmail({
+      to: report.userId.email,
+      subject,
+      html: message,
+    });
+
     res.status(201).json(mediaRequest);
   } catch (error) {
     console.log(error);
@@ -44,6 +78,7 @@ export async function sendEmailAndRequestMediaByAdmin(req, res) {
     res.status(500).json({ message: error.message });
   }
 }
+
 export async function getUserMediaRequests(req, res) {
   try {
     const mediaRequests = await mediaRequestService.getMediaRequestsForUser(

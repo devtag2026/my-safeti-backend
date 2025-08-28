@@ -30,7 +30,7 @@ router.get("/media-requests-stats", mediaRequestController.getMediaRequests);
 router.post(
   "/upload/:id",
   authenticateUser,
-  handleUpload("media_uploads", 10, 10),
+  handleUpload("media_uploads", 10, 50),
   mediaRequestController.uploadMedia
 );
 

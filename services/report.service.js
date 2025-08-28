@@ -202,7 +202,7 @@ export async function getReportsStats() {
 
 export const getReportStatsForHome = async (req, res) => {
   try {
-    const totalReports = await Report.countDocuments();
+    const totalApprovedReports = await Report.countDocuments({ status: "approved" });
     const highRiskDrivers = await Report.countDocuments({
       incidentType: {
         $in: [
@@ -215,14 +215,12 @@ export const getReportStatsForHome = async (req, res) => {
       },
     });
 
-    const insurancePartners = 15;
-    const incidentReduction = 8;
+    const insurancePartner = 1;
 
     return res.status(200).json({
-      totalReports,
+      totalApprovedReports,
       highRiskDrivers,
-      insurancePartners,
-      incidentReduction,
+      insurancePartner,
     });
   } catch (error) {
     console.error("Failed to get report stats:", error);
