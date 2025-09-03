@@ -3,11 +3,8 @@ import connectToDB from "./config/db.config.js";
 import cors from "cors";
 import cron from "node-cron";
 import { scrapeStatsAndSave } from "./utils/deathStatsScrapper.js";
-
 import dotenv from "dotenv";
 dotenv.config();
-
-// importing routes
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import advertisementRoutes from "./routes/advertisement.route.js";
@@ -16,9 +13,11 @@ import reportRoutes from "./routes/report.route.js";
 import transactionRoutes from "./routes/transaction.route.js";
 import mediaRequestRouter from "./routes/mediaRequest.route.js";
 import homeRoutes from "./routes/home.route.js";
+import paymentDetailsRoutes from "./routes/paymentDetails.route.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { deleteOldMediaRequests } from "./utils/deleteMediaRequestWithMoreThanFourDays.js";
 
 const app = express();
 
@@ -35,14 +34,16 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || "http://localhost:5173,http://localhost:3000")
+const allowedOrigins = (
+  process.env.ALLOWED_ORIGINS || "http://localhost:5173,http://localhost:3000"
+)
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin) return callback(null, true); 
+    if (!origin) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
     return callback(new Error("Not allowed by CORS"));
   },
@@ -54,7 +55,7 @@ app.use(cors(corsOptions));
 
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -82,6 +83,7 @@ app.use("/api/report", reportRoutes);
 app.use("/api/transaction", transactionRoutes);
 app.use("/api/media-requests", mediaRequestRouter);
 app.use("/api/home", homeRoutes);
+app.use("/api/payment-details", paymentDetailsRoutes);
 
 // 404 and error handler
 app.use(notFound);
@@ -92,6 +94,10 @@ connectToDB();
 
 cron.schedule("0 2 * * *", () => {
   scrapeStatsAndSave();
+});
+
+cron.schedule("0 1 * * *", async () => {
+  await deleteOldMediaRequests();
 });
 
 // Start the server

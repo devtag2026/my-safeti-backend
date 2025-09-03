@@ -1,6 +1,6 @@
 import * as mediaRequestService from "../services/mediaRequest.service.js";
 import { sendEmail } from "../utils/sendEmail.js";
-import Report from "../models/report.model.js"; 
+import Report from "../models/report.model.js";
 
 export async function requestMedia(req, res) {
   try {
@@ -14,7 +14,7 @@ export async function requestMedia(req, res) {
       "userId",
       "email fullName"
     );
-    
+
     if (!report || !report.userId) {
       return res.status(404).json({ message: "Report or owner not found" });
     }
@@ -168,6 +168,29 @@ export async function getMediaRequests(req, res) {
     return res.status(200).json(stats);
   } catch (error) {
     console.error("Error fetching media requests:", error);
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+export async function deleteMediaRequest(req, res) {
+  try {
+    console.log("Request params:", req.params); 
+    const { id } = req.params; 
+    if (!id) {
+      return res.status(400).json({ message: "Media request ID is required" });
+    }
+
+    const deleted = await mediaRequestService.deleteMediaRequestById(id);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Media request not found" });
+    }
+
+    return res
+      .status(200)
+      .json({ message: "Media request deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting media request:", error);
     return res.status(500).json({ message: error.message });
   }
 }

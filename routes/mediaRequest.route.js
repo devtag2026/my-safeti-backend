@@ -41,5 +41,6 @@ router.patch(
 );
 
 router.post("/sendEmailAndRequestMediaByAdmin", authenticateUser, mediaRequestController.sendEmailAndRequestMediaByAdmin);
+router.delete("/:id", authenticateUser, mediaRequestController.deleteMediaRequest);
 
 export default router;

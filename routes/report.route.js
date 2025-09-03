@@ -24,5 +24,6 @@ router.get("/:id", authenticateUser, reportController.getReport);
 router.put("/:id", authenticateUser, reportController.updateReport);
 router.delete("/:id", authenticateUser, reportController.deleteReport);
 router.post("/comments/:id", authenticateUser, reportController.addComment);
+router.delete("/deleteReportByAdmin/:id", authenticateUser, reportController.deleteByAdmin);
 
 export default router;

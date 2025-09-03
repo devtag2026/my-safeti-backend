@@ -124,6 +124,16 @@ export async function deleteReport(req, res) {
   }
 }
 
+export async function deleteByAdmin(req, res) {
+  try {
+    await reportService.deleteReportByAdmin(req.params.id);
+    return res.status(204).send();
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
 export async function getUserReportStats(req, res) {
   try {
     const stats = await reportService.getUserReportStats(req.user.id);

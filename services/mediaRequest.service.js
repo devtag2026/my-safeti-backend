@@ -58,7 +58,7 @@ export const uploadMedia = async (requestId, fileUrls) => {
     };
   } else {
     update = {
-      $push: { mediaUrls: { $each: fileUrls } },
+      mediaUrls: fileUrls,
       status: "uploaded",
     };
   }
@@ -140,6 +140,10 @@ export async function getMediaRequestsStats() {
   } catch (error) {
     throw new Error(`Error fetching media request stats: ${error.message}`);
   }
+}
+export async function deleteMediaRequestById(id) {
+  const deleted = await MediaRequest.findByIdAndDelete(id);
+  return deleted;
 }
 
 export default { countMediaRequests, getMediaRequestsStats };
