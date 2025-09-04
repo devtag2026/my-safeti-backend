@@ -5,6 +5,7 @@ import cron from "node-cron";
 import { scrapeStatsAndSave } from "./utils/deathStatsScrapper.js";
 import dotenv from "dotenv";
 dotenv.config();
+import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import advertisementRoutes from "./routes/advertisement.route.js";
@@ -33,7 +34,7 @@ app.use(
 // Parsers and CORS
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
+app.use(cookieParser());
 const allowedOrigins = (
   process.env.ALLOWED_ORIGINS || "http://localhost:5173,http://localhost:3000"
 )
@@ -48,7 +49,8 @@ const corsOptions = {
     return callback(new Error("Not allowed by CORS"));
   },
   methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-CSRF-Token"],
+  credentials: true,
   optionsSuccessStatus: 204,
 };
 app.use(cors(corsOptions));

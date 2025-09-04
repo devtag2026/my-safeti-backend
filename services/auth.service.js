@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
 export async function registerUser(req, res) {
   const { fullName, email, phone, password, state } = req.body;
@@ -36,27 +37,58 @@ export async function registerUser(req, res) {
         .json({ msg: "Server error: JWT secret not defined" });
     }
 
-    const token = jwt.sign(
-      {
-        id: newUser._id,
-        fullName: newUser.fullName,
-        email: newUser.email,
-        role: newUser.role,
+    // Invalidate previous sessions by bumping tokenVersion
+    await User.findByIdAndUpdate(newUser._id, { $inc: { tokenVersion: 1 } });
+    const freshUser = await User.findById(newUser._id);
+
+    const accessPayload = {
+      user: {
+        id: freshUser._id,
+        email: freshUser.email,
+        fullName: freshUser.fullName,
+        role: freshUser.role,
       },
+    };
+    const accessToken = jwt.sign(accessPayload, process.env.JWT_SECRET, {
+      expiresIn: "15m",
+    });
+    const refreshToken = jwt.sign(
+      { userId: freshUser._id, tokenVersion: freshUser.tokenVersion || 0 },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "7d" }
     );
 
+    const csrfToken = crypto
+      .createHmac("sha256", process.env.JWT_SECRET)
+      .update(String(newUser._id))
+      .digest("hex");
+
+    // set cookies
+    const isProd = process.env.NODE_ENV === "production";
+    res.cookie("access_token", accessToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: "lax",
+      maxAge: 15 * 60 * 1000,
+    });
+    res.cookie("refresh_token", refreshToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/api/auth/refresh",
+    });
+
     res.status(201).json({
-      token,
+      csrfToken,
       user: {
-        id: newUser._id,
-        fullName: newUser.fullName,
-        email: newUser.email,
-        phone: newUser.phone,
-        role: newUser.role,
-        state: newUser.state,
-        status: newUser.status,
+        id: freshUser._id,
+        fullName: freshUser.fullName,
+        email: freshUser.email,
+        phone: freshUser.phone,
+        role: freshUser.role,
+        state: freshUser.state,
+        status: freshUser.status,
       },
     });
   } catch (error) {
@@ -81,25 +113,54 @@ export async function loginUser(req, res) {
         .json({ msg: "Server error: JWT secret not defined" });
     }
 
-    const data = {
+    // Invalidate previous sessions by bumping tokenVersion for single-session control
+    await User.findByIdAndUpdate(user._id, { $inc: { tokenVersion: 1 } });
+    const freshUser = await User.findById(user._id);
+
+    const accessPayload = {
       user: {
-        id: user._id,
-        email: user.email,
-        fullName: user.fullName,
-        role: user.role,
+        id: freshUser._id,
+        email: freshUser.email,
+        fullName: freshUser.fullName,
+        role: freshUser.role,
       },
     };
-    const token = jwt.sign(data, process.env.JWT_SECRET, {
-      expiresIn: "1h",
+    const accessToken = jwt.sign(accessPayload, process.env.JWT_SECRET, {
+      expiresIn: "15m",
+    });
+    const refreshToken = jwt.sign(
+      { userId: freshUser._id, tokenVersion: freshUser.tokenVersion || 0 },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    const csrfToken = crypto
+      .createHmac("sha256", process.env.JWT_SECRET)
+      .update(String(user._id))
+      .digest("hex");
+
+    const isProd = process.env.NODE_ENV === "production";
+    res.cookie("access_token", accessToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: "lax",
+      maxAge: 15 * 60 * 1000,
+    });
+    res.cookie("refresh_token", refreshToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/api/auth/refresh",
     });
 
     res.json({
-      token,
+      csrfToken,
       user: {
-        fullName: user.fullName,
-        email: user.email,
-        role: user.role,
-        status: user.status,
+        fullName: freshUser.fullName,
+        email: freshUser.email,
+        role: freshUser.role,
+        status: freshUser.status,
       },
     });
   } catch (error) {

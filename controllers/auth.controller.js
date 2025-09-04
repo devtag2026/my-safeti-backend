@@ -1,5 +1,7 @@
 import * as authService from "../services/auth.service.js";
 import nodemailer from "nodemailer";
+import jwt from "jsonwebtoken";
+import User from "../models/user.model.js";
 
 export const registerUser = async (req, res) => {
   try {
@@ -13,7 +15,8 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
   try {
     // console.log(req)
-    return await authService.loginUser(req, res);
+    const result = await authService.loginUser(req, res);
+    // authService handles the response; keep compatibility
   } catch (error) {
     return res.status(500).json({ msg: "Server error" });
   }

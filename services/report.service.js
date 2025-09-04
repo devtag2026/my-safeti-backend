@@ -54,9 +54,8 @@ export async function getAllReports(userId) {
 }
 
 export async function getReport(userId, id) {
-  console.log("In getReport service", userId, id);
   const report = await Report.findOne({ userId, _id: id });
-  console.log("Report found:", report);
+
   if (!report) return null;
 
   return report;

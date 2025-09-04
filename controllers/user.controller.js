@@ -64,6 +64,7 @@ export async function createUserByAdmin(req, res) {
 
     res.status(201).json(createdUser);
   } catch (error) {
+    console.error("Error in createUserByAdmin:", error);
     res.status(400).json({ message: error.message });
   }
 }

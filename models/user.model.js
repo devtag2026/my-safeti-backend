@@ -17,6 +17,7 @@ const UserSchema = new Schema(
     phone: {
       type: String,
       unique: true,
+      default: "",
     },
     password: {
       type: String,
@@ -34,6 +35,10 @@ const UserSchema = new Schema(
       type: String,
       enum: ["active", "inactive"],
       default: "active",
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
     },
   },
   { timestamps: true }
