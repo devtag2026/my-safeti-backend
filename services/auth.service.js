@@ -65,19 +65,16 @@ export async function registerUser(req, res) {
 
     // set cookies
     const isProd = process.env.NODE_ENV === "production";
-    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
     res.cookie("access_token", accessToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: isProd ? "none" : "lax",
-      domain: cookieDomain,
+      sameSite: "lax",
       maxAge: 15 * 60 * 1000,
     });
     res.cookie("refresh_token", refreshToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: isProd ? "none" : "lax",
-      domain: cookieDomain,
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: "/api/auth/refresh",
     });
@@ -143,19 +140,16 @@ export async function loginUser(req, res) {
       .digest("hex");
 
     const isProd = process.env.NODE_ENV === "production";
-    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
     res.cookie("access_token", accessToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: isProd ? "none" : "lax",
-      domain: cookieDomain,
+      sameSite: "lax",
       maxAge: 15 * 60 * 1000,
     });
     res.cookie("refresh_token", refreshToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: isProd ? "none" : "lax",
-      domain: cookieDomain,
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: "/api/auth/refresh",
     });
