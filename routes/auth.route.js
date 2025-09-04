@@ -37,7 +37,7 @@ router.post("/refresh", async (req, res) => {
     res.cookie("access_token", accessToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: "lax",
+      sameSite: "None",
       maxAge: 15 * 60 * 1000,
     });
     return res.status(200).json({ ok: true });
@@ -53,8 +53,8 @@ router.post("/logout", async (req, res) => {
     }
   } catch (_) {}
   const isProd = process.env.NODE_ENV === "production";
-  res.clearCookie("access_token", { httpOnly: true, secure: isProd, sameSite: "lax" });
-  res.clearCookie("refresh_token", { httpOnly: true, secure: isProd, sameSite: "lax", path: "/api/auth/refresh" });
+  res.clearCookie("access_token", { httpOnly: true, secure: isProd, sameSite: "None" });
+  res.clearCookie("refresh_token", { httpOnly: true, secure: isProd, sameSite: "None", path: "/api/auth/refresh" });
   return res.status(200).json({ ok: true });
 });
 
