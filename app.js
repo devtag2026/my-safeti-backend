@@ -17,7 +17,6 @@ import homeRoutes from "./routes/home.route.js";
 import paymentDetailsRoutes from "./routes/paymentDetails.route.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
 import { deleteOldMediaRequests } from "./utils/deleteMediaRequestWithMoreThanFourDays.js";
 
 const app = express();
@@ -55,29 +54,10 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 1000,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use(globalLimiter);
-
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many attempts, please try again later",
-  },
-});
-
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });
-app.use("/api/auth", authLimiter, authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/advertisements", advertisementRoutes);
 app.use("/api/reward", rewardRoutes);
