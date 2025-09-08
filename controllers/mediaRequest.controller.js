@@ -21,20 +21,42 @@ export async function requestMedia(req, res) {
 
     const subject = "Media Request Notification";
     const message = `
-      <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-        <h2>Congratulations 🎉</h2>
-        <p>An agency has requested your media.</p>
-        <p>
-          In order to receive your reward, please 
-          <a href="${process.env.CLIENT_URL}/media-requests" 
-             style="color: #2563eb; text-decoration: underline;">
-            click here to upload your media
-          </a> 
-          or head to your account and upload it.
-        </p>
-        <p>Thank you for helping make our streets safer 🚦</p>
-      </div>
-    `;
+  <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <h2 style="color: #2563eb;">Congratulations!</h2>
+
+    <p>
+      An agency has formally requested the dashcam footage associated with your recent 
+      <strong>SafeStreet</strong> report.
+    </p>    
+    <p>
+      Please click the link below to upload your media, or log in to your SafeStreet account 
+      to upload it directly:
+    </p>
+    <p>
+      <a href="${process.env.CLIENT_URL}/media-requests" 
+         style="display: inline-block; background-color: #2563eb; color: #fff; 
+                padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+        Upload Your Media
+      </a>
+    </p>
+    <p>
+      Once your footage has been submitted and approved, your reward payment will be processed 
+      to your nominated bank account within <strong>45 days</strong>. Please add your bank details in the 
+      “Payment Details” section under your User Profile.
+    </p>
+    <p>
+      Thank you for supporting SafeStreet and helping make our roads safer for everyone.
+    </p>
+    <p>
+      Kind regards,<br/>
+      <strong>The SafeStreet Team</strong><br/>
+      SafeStreet AU Pty Ltd
+    </p>
+    <div style="margin-top: 20px;">
+      <img src="https://res.cloudinary.com/dqccb9cko/image/upload/v1757331032/1bg_pag3lx.png" alt="SafeStreet Logo" style="height: 40px;" />
+    </div>
+  </div>
+`;
 
     await sendEmail({
       to: report.userId.email,
@@ -174,8 +196,8 @@ export async function getMediaRequests(req, res) {
 
 export async function deleteMediaRequest(req, res) {
   try {
-    console.log("Request params:", req.params); 
-    const { id } = req.params; 
+    console.log("Request params:", req.params);
+    const { id } = req.params;
     if (!id) {
       return res.status(400).json({ message: "Media request ID is required" });
     }
