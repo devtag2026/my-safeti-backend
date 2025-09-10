@@ -1,6 +1,8 @@
 import * as mediaRequestService from "../services/mediaRequest.service.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import Report from "../models/report.model.js";
+import MediaRequest from "../models/mediaRequest.model.js";
+import PaymentDetails from "../models/paymentDetails.model.js";
 
 export async function requestMedia(req, res) {
   try {
@@ -52,9 +54,6 @@ export async function requestMedia(req, res) {
       <strong>The SafeStreet Team</strong><br/>
       SafeStreet AU Pty Ltd
     </p>
-    <div style="margin-top: 20px;">
-      <img src="https://res.cloudinary.com/dqccb9cko/image/upload/v1757331032/1bg_pag3lx.png" alt="SafeStreet Logo" style="height: 40px;" />
-    </div>
   </div>
 `;
 
@@ -196,7 +195,6 @@ export async function getMediaRequests(req, res) {
 
 export async function deleteMediaRequest(req, res) {
   try {
-    console.log("Request params:", req.params);
     const { id } = req.params;
     if (!id) {
       return res.status(400).json({ message: "Media request ID is required" });
@@ -213,6 +211,46 @@ export async function deleteMediaRequest(req, res) {
       .json({ message: "Media request deleted successfully" });
   } catch (error) {
     console.error("Error deleting media request:", error);
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+export async function getUploaderPaymentDetails(req, res) {
+  try {
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json({ message: "Media request ID is required" });
+    }
+
+    const mediaRequest = await MediaRequest.findById(id).populate("report");
+    if (!mediaRequest) {
+      return res.status(404).json({ message: "Media request not found" });
+    }
+
+    const report = await Report.findById(mediaRequest.report);
+    if (!report) {
+      return res.status(404).json({ message: "Report not found" });
+    }
+
+    const userId = report.userId;
+    if (!userId) {
+      return res.status(400).json({ message: "Report has no associated user" });
+    }
+
+    const paymentDetails = await PaymentDetails.findOne({ user: userId });
+    if (!paymentDetails) {
+      return res
+        .status(404)
+        .json({ message: "Payment details not found for report creator" });
+    }
+
+    return res.status(200).json({
+      accountName: paymentDetails.accountName,
+      bsb: paymentDetails.bsb,
+      accountNumber: paymentDetails.accountNumber,
+    });
+  } catch (error) {
+    console.error("Error fetching uploader payment details:", error);
     return res.status(500).json({ message: error.message });
   }
 }

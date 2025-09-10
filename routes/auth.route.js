@@ -6,7 +6,10 @@ import User from "../models/user.model.js";
 
 router.post("/register", authController.registerUser);
 router.post("/login", authController.loginUser);
-router.post("/emailSender", authController.sendEmail);
+router.post("/emailSender", authController.sendEmailController);
+router.post("/forgot-password", authController.forgotPassword);
+router.post("/verify-reset-token", authController.verifyResetToken);
+router.post("/reset-password", authController.resetPassword);
 router.post("/refresh", async (req, res) => {
   try {
     const token = req.cookies?.refresh_token;
@@ -57,5 +60,6 @@ router.post("/logout", async (req, res) => {
   res.clearCookie("refresh_token", { httpOnly: true, secure: isProd, sameSite: "lax", path: "/api/auth/refresh" });
   return res.status(200).json({ ok: true });
 });
+
 
 export default router;
