@@ -17,7 +17,7 @@ router.patch("/:id", authenticateUser, requireCsrf, userController.updateUser);
 router.get(
   "/new-signups",
   authenticateUser,
-  authorizeRoles("super-admin"),
+  authorizeRoles("super-admin", "admin"),
   userController.getNewSignups
 );
 router.post(
