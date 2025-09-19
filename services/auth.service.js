@@ -15,7 +15,11 @@ export async function registerUser(req, res) {
       const field = existingUser.email === email ? "email" : "phone";
       return res
         .status(400)
-        .json({ msg: `User with this ${field} already exists` });
+        .json({ 
+          success: false,
+          message: `An account with this ${field} already exists. Please use a different ${field} or try logging in.`,
+          field: field
+        });
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -93,7 +97,10 @@ export async function registerUser(req, res) {
     });
   } catch (error) {
     console.error("Register Error:", error);
-    res.status(500).json({ msg: "Error in registering user" });
+    res.status(500).json({ 
+      success: false,
+      message: "We're experiencing technical difficulties. Please try again later."
+    });
   }
 }
 
@@ -102,15 +109,24 @@ export async function loginUser(req, res) {
 
   try {
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ msg: "Invalid credentials" });
+    if (!user) return res.status(400).json({ 
+      success: false,
+      message: "The email or password you entered is incorrect. Please check your credentials and try again."
+    });
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ msg: "Invalid credentials" });
+    if (!isMatch) return res.status(400).json({ 
+      success: false,
+      message: "The email or password you entered is incorrect. Please check your credentials and try again."
+    });
 
     if (!process.env.JWT_SECRET) {
       return res
         .status(500)
-        .json({ msg: "Server error: JWT secret not defined" });
+        .json({ 
+          success: false,
+          message: "We're experiencing technical difficulties. Please try again later."
+        });
     }
 
     // Invalidate previous sessions by bumping tokenVersion for single-session control
@@ -164,6 +180,9 @@ export async function loginUser(req, res) {
       },
     });
   } catch (error) {
-    res.status(500).json({ msg: "Server error" });
+    res.status(500).json({ 
+      success: false,
+      message: "We're experiencing technical difficulties. Please try again later."
+    });
   }
 }

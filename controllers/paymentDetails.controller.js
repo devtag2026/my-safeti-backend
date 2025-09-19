@@ -6,7 +6,7 @@ export const savePaymentDetails = async (req, res) => {
     const { accountName, bsb, accountNumber } = req.body;
 
     if (!accountName || !bsb || !accountNumber) {
-      return res.status(400).json({ message: "All fields are required" });
+      return res.status(400).json({ success: false, message: "Please fill in all required fields: account name, BSB, and account number." });
     }
 
     const paymentDetails = await paymentDetailsService.createOrUpdatePaymentDetails(userId, {
@@ -20,7 +20,7 @@ export const savePaymentDetails = async (req, res) => {
       data: paymentDetails,
     });
   } catch (error) {
-    res.status(500).json({ message: "Error saving payment details", error: error.message });
+    res.status(500).json({ success: false, message: "We're having trouble saving your payment details. Please try again later." });
   }
 };
 
@@ -31,11 +31,11 @@ export const getPaymentDetails = async (req, res) => {
     const paymentDetails = await paymentDetailsService.getPaymentDetailsByUser(userId);
 
     if (!paymentDetails) {
-      return res.status(404).json({ message: "No payment details found" });
+      return res.status(404).json({ success: false, message: "You haven't set up your payment details yet. Please add them to receive rewards." });
     }
 
     res.status(200).json({ data: paymentDetails });
   } catch (error) {
-    res.status(500).json({ message: "Error fetching payment details", error: error.message });
+    res.status(500).json({ success: false, message: "We're having trouble retrieving your payment details. Please try again later." });
   }
 };

@@ -11,7 +11,7 @@ export async function createReport(req, res) {
     return res.status(201).json({ report });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -22,7 +22,7 @@ export async function getUserReports(req, res) {
     return res.status(200).json({ reports });
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -32,7 +32,7 @@ export async function getAllReports(req, res) {
     return res.status(200).json({ reports });
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -40,12 +40,12 @@ export async function getReport(req, res) {
   try {
     const report = await reportService.getReport(req.user.id, req.params.id);
     if (!report) {
-      return res.status(404).json({ error: "Report not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the report you're looking for." });
     }
     return res.status(200).json({ report });
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -57,13 +57,13 @@ export async function updateReport(req, res) {
     );
 
     if (!report) {
-      return res.status(404).json({ error: "Report not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the report you're looking for." });
     }
 
     if (report.status === "approved") {
       return res
         .status(403)
-        .json({ error: "Only pending reports can be updated" });
+        .json({ success: false, message: "You can only update reports that are still pending approval." });
     }
 
     const updatedReport = await reportService.updateReport(
@@ -73,7 +73,7 @@ export async function updateReport(req, res) {
     return res.status(200).json({ report: updatedReport });
   } catch (error) {
     console.error(`Error: ${error}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -82,13 +82,13 @@ export async function addComment(req, res) {
   const { adminComments } = req.body;
 
   if (!adminComments) {
-    return res.status(400).json({ error: "Missing comment text" });
+    return res.status(400).json({ success: false, message: "Please provide a comment before submitting." });
   }
 
   try {
     const report = await Report.findById(id);
     if (!report) {
-      return res.status(404).json({ error: "Report not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the report you're looking for." });
     }
 
     report.adminComments = adminComments;
@@ -97,7 +97,7 @@ export async function addComment(req, res) {
     res.status(200).json({ message: "Comment added", report });
   } catch (error) {
     console.error("Error in addComment controller:", error);
-    res.status(500).json({ error: "Server error while adding comment" });
+    res.status(500).json({ success: false, message: "We're having trouble adding your comment. Please try again later." });
   }
 }
 
@@ -106,13 +106,13 @@ export async function deleteReport(req, res) {
     const report = await reportService.getReport(req.user.id, req.params.id);
 
     if (!report) {
-      return res.status(404).json({ error: "Report not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the report you're looking for." });
     }
 
     if (report.status !== "pending") {
       return res
         .status(403)
-        .json({ error: "Only pending reports can be deleted" });
+        .json({ success: false, message: "You can only delete reports that are still pending approval." });
     }
 
     // Proceed with deletion
@@ -120,7 +120,7 @@ export async function deleteReport(req, res) {
     return res.status(204).send();
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -130,7 +130,7 @@ export async function deleteByAdmin(req, res) {
     return res.status(204).send();
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -140,7 +140,7 @@ export async function getUserReportStats(req, res) {
     return res.status(200).json(stats);
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -151,7 +151,7 @@ export async function filterReports(req, res) {
     return res.status(200).json({ reports });
   } catch (error) {
     console.error(`Error: ${error.message}`);
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -162,7 +162,7 @@ export async function getTotalReports(req, res) {
     return res.status(200).json(stats);
   } catch (error) {
     console.error("Error fetching reports:", error);
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -187,6 +187,6 @@ export async function reportsForHeatMap(req, res) {
     return res.status(200).json(reports);
   } catch (error) {
     console.error("Error fetching reports:", error);
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }

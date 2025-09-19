@@ -248,7 +248,7 @@ export const addWitnessInfo = async (req, res) => {
     if (!info || info.trim() === "") {
       return res
         .status(400)
-        .json({ error: "Witness information is required." });
+        .json({ success: false, message: "Please provide witness information to submit this report." });
     }
 
     const report = await Report.findById(reportId);

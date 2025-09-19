@@ -38,7 +38,7 @@ export const sendEmailController = async (req, res) => {
 
     if (!result.success) {
       return res.status(500).json({
-        message: "Error sending email",
+        message: "We're having trouble sending your email. Please try again later.",
         success: false,
       });
     }
@@ -50,7 +50,7 @@ export const sendEmailController = async (req, res) => {
   } catch (error) {
     console.error("Error in emailSender:", error);
     res.status(500).json({
-      message: "Internal Server Error...",
+      message: "We're experiencing technical difficulties. Please try again later.",
       success: false,
     });
   }
@@ -64,7 +64,7 @@ export const forgotPassword = async (req, res) => {
     if (!user) {
       return res
         .status(404)
-        .json({ success: false, message: "No account found with this email" });
+        .json({ success: false, message: "We couldn't find an account with this email address. Please check your email and try again." });
     }
 
     await PasswordResetTokenModel.deleteMany({ userId: user._id });
@@ -96,7 +96,7 @@ export const forgotPassword = async (req, res) => {
     });
   } catch (err) {
     console.error("Forgot Password Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };
 
@@ -107,25 +107,25 @@ export const verifyResetToken = async (req, res) => {
     const resetToken = await PasswordResetTokenModel.findOne({ token });
 
     if (!resetToken) {
-      return res.status(400).json({ success: false, message: "Invalid token" });
+      return res.status(400).json({ success: false, message: "This reset link is invalid. Please request a new password reset." });
     }
 
     if (resetToken.expiresAt < new Date()) {
       return res
         .status(400)
-        .json({ success: false, message: "Token has expired" });
+        .json({ success: false, message: "This reset link has expired. Please request a new password reset." });
     }
 
     if (resetToken.usedAt) {
       return res
         .status(400)
-        .json({ success: false, message: "Token already used" });
+        .json({ success: false, message: "This reset link has already been used. Please request a new password reset." });
     }
 
     return res.json({ success: true, message: "Valid token" });
   } catch (err) {
     console.error("Verify Reset Token Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };
 
@@ -135,25 +135,25 @@ export const resetPassword = async (req, res) => {
     if (!password || !confirmPassword || password !== confirmPassword) {
       return res
         .status(400)
-        .json({ success: false, message: "Passwords do not match" });
+        .json({ success: false, message: "The passwords you entered don't match. Please make sure both password fields are identical." });
     }
 
     const resetToken = await PasswordResetTokenModel.findOne({ token });
 
     if (!resetToken) {
-      return res.status(400).json({ success: false, message: "Invalid token" });
+      return res.status(400).json({ success: false, message: "This reset link is invalid. Please request a new password reset." });
     }
 
     if (resetToken.expiresAt < new Date()) {
       return res
         .status(400)
-        .json({ success: false, message: "Token has expired" });
+        .json({ success: false, message: "This reset link has expired. Please request a new password reset." });
     }
 
     if (resetToken.usedAt) {
       return res
         .status(400)
-        .json({ success: false, message: "Token already used" });
+        .json({ success: false, message: "This reset link has already been used. Please request a new password reset." });
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -169,6 +169,6 @@ export const resetPassword = async (req, res) => {
     res.json({ success: true, message: "Password reset successfully" });
   } catch (err) {
     console.error("Reset Password Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };

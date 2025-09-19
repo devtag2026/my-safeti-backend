@@ -27,13 +27,13 @@ const handleUpload = (folder, maxFiles = 10, maxSizeMB = 50) => {
     upload(req, res, (error) => {
       if (error) {
         return res.status(400).json({
-          message: `Error uploading files: ${error.message}`,
-          error: error,
+          success: false,
+          message: `We're having trouble uploading your files. ${error.message}. Please try again.`,
         });
       }
 
       if (!req.files || req.files.length === 0) {
-        return res.status(400).json({ message: "No files uploaded" });
+        return res.status(400).json({ success: false, message: "Please select at least one file to upload." });
       }
 
       next();

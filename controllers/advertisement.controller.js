@@ -7,7 +7,7 @@ export const fetchActiveAds = async (req, res) => {
     const ads = await adsService.getActiveAdvertisements();
     res.status(200).json(ads);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };
 
@@ -16,7 +16,7 @@ export const uploadAdvertisement = async (req, res) => {
   try {
     const { title, description, expiryDate, mediaType, link } = req.body;
     if (!req.files || req.files.length === 0) {
-      return res.status(400).json({ message: "No media uploaded." });
+      return res.status(400).json({ success: false, message: "Please upload at least one media file to create an advertisement." });
     }
 
     const newAd = new Advertisement({
@@ -32,7 +32,7 @@ export const uploadAdvertisement = async (req, res) => {
     await newAd.save();
     res.status(201).json({ message: "Advertisement uploaded successfully." });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };
 
@@ -44,7 +44,7 @@ export const modifyAdvertisement = async (req, res) => {
     const updatedAd = await adsService.updateAdvertisement(id, req.body);
     res.status(200).json(updatedAd);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };
 
@@ -55,6 +55,6 @@ export const removeAdvertisement = async (req, res) => {
     await adsService.deleteAdvertisement(id);
     res.status(200).json({ message: "Advertisement deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 };

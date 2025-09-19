@@ -56,9 +56,9 @@ export async function sendContactMessage(req, res) {
 
     await transporter.sendMail(mailOptions);
 
-    res.status(200).json({ msg: "Message received & email sent" });
+    res.status(200).json({ success: true, message: "Your message has been sent successfully. We'll get back to you soon!" });
   } catch (error) {
     console.error("Error sending contact email:", error);
-    res.status(500).json({ msg: "Server error" });
+    res.status(500).json({ success: false, message: "We're having trouble sending your message. Please try again later." });
   }
 }

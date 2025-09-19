@@ -18,7 +18,7 @@ export async function requestMedia(req, res) {
     );
 
     if (!report || !report.userId) {
-      return res.status(404).json({ message: "Report or owner not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the report or its owner. Please check the report ID and try again." });
     }
 
     const subject = "Media Request Notification";
@@ -66,7 +66,7 @@ export async function requestMedia(req, res) {
     res.status(201).json(mediaRequest);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -84,7 +84,7 @@ export async function sendEmailAndRequestMediaByAdmin(req, res) {
     if (!emailResult.success) {
       return res
         .status(500)
-        .json({ message: "Email failed to send", error: emailResult.error });
+        .json({ success: false, message: "We're having trouble sending the email. Please try again later." });
     }
 
     const mediaRequest = await mediaRequestService.createMediaRequest(
@@ -96,7 +96,7 @@ export async function sendEmailAndRequestMediaByAdmin(req, res) {
     res.status(201).json({ mediaRequest, emailSent: true });
   } catch (error) {
     console.error("sendEmailAndRequestMediaByAdmin error:", error);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -107,7 +107,7 @@ export async function getUserMediaRequests(req, res) {
     );
     res.status(200).json(mediaRequests);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -118,7 +118,7 @@ export async function getClientMediaRequests(req, res) {
     );
     res.status(200).json(mediaRequests);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -129,7 +129,7 @@ export async function getPendingUploads(req, res) {
     );
     res.status(200).json(requests);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -138,7 +138,7 @@ export async function getAllMediaRequests(req, res) {
     const requests = await mediaRequestService.getAllMediaRequests();
     res.status(200).json(requests);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -155,7 +155,7 @@ export async function uploadMedia(req, res) {
     res.status(200).json(updatedMediaRequest);
   } catch (error) {
     console.error("Error uploading media:", error.message);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -177,7 +177,7 @@ export async function changeMediaStatus(req, res) {
     );
     res.status(200).json(mediaRequest);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ success: false, message: "We're experiencing technical difficulties. Please try again later." });
   }
 }
 
@@ -197,13 +197,13 @@ export async function deleteMediaRequest(req, res) {
   try {
     const { id } = req.params;
     if (!id) {
-      return res.status(400).json({ message: "Media request ID is required" });
+      return res.status(400).json({ success: false, message: "Please provide a valid media request ID." });
     }
 
     const deleted = await mediaRequestService.deleteMediaRequestById(id);
 
     if (!deleted) {
-      return res.status(404).json({ message: "Media request not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the media request you're trying to delete." });
     }
 
     return res
@@ -219,29 +219,29 @@ export async function getUploaderPaymentDetails(req, res) {
   try {
     const { id } = req.params;
     if (!id) {
-      return res.status(400).json({ message: "Media request ID is required" });
+      return res.status(400).json({ success: false, message: "Please provide a valid media request ID." });
     }
 
     const mediaRequest = await MediaRequest.findById(id).populate("report");
     if (!mediaRequest) {
-      return res.status(404).json({ message: "Media request not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the media request you're looking for." });
     }
 
     const report = await Report.findById(mediaRequest.report);
     if (!report) {
-      return res.status(404).json({ message: "Report not found" });
+      return res.status(404).json({ success: false, message: "We couldn't find the report associated with this media request." });
     }
 
     const userId = report.userId;
     if (!userId) {
-      return res.status(400).json({ message: "Report has no associated user" });
+      return res.status(400).json({ success: false, message: "This report doesn't have an associated user account." });
     }
 
     const paymentDetails = await PaymentDetails.findOne({ user: userId });
     if (!paymentDetails) {
       return res
         .status(404)
-        .json({ message: "Payment details not found for report creator" });
+        .json({ success: false, message: "The report creator hasn't set up their payment details yet." });
     }
 
     return res.status(200).json({
