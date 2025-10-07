@@ -28,10 +28,10 @@ export async function requestMedia(req, res) {
 
     <p>
       An agency has formally requested the dashcam footage associated with your recent 
-      <strong>SafeStreet</strong> report.
+      <strong>My Safeti</strong> report.
     </p>    
     <p>
-      Please click the link below to upload your media, or log in to your SafeStreet account 
+      Please click the link below to upload your media, or log in to your My Safeti account 
       to upload it directly:
     </p>
     <p>
@@ -47,12 +47,12 @@ export async function requestMedia(req, res) {
       “Payment Details” section under your User Profile.
     </p>
     <p>
-      Thank you for supporting SafeStreet and helping make our roads safer for everyone.
+      Thank you for supporting My Safeti and helping make our roads safer for everyone.
     </p>
     <p>
       Kind regards,<br/>
-      <strong>The SafeStreet Team</strong><br/>
-      SafeStreet AU Pty Ltd
+      <strong>The My Safeti Team</strong><br/>
+      My Safeti AU Pty Ltd
     </p>
   </div>
 `;

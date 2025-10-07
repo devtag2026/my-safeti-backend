@@ -47,7 +47,7 @@ export async function sendContactMessage(req, res) {
             <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;">
             
             <p style="color: #888; font-size: 12px; margin: 0;">
-              Sent via SafeStreet website contact form
+              Sent via My Safeti website contact form
             </p>
           </div>
         </div>

@@ -29,12 +29,12 @@ export async function createReport(data) {
       <li><strong>Description:</strong> ${data.description || "N/A"}</li>
     </ul>
     <p>We will review your report and notify you with any updates.</p>
-    <p>– SafeStreet Team</p>
+    <p>– My Safeti Team</p>
   `;
 
   await sendEmail({
     to: data.email,
-    subject: "SafeStreet Report Confirmation",
+    subject: "My Safeti Report Confirmation",
     html: emailContent,
   });
 
