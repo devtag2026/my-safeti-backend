@@ -5,7 +5,7 @@ import DeathStats from "../models/deathStats.model.js";
 export async function scrapeStatsAndSave() {
   try {
     const url =
-      "https://datahub.roadsafety.gov.au/progress-reporting/monthly-road-deaths";
+      "https://datahub.roadsafety.gov.ae/progress-reporting/monthly-road-deaths";
 
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },

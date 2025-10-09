@@ -52,7 +52,7 @@ export async function requestMedia(req, res) {
     <p>
       Kind regards,<br/>
       <strong>The My Safeti Team</strong><br/>
-      My Safeti AU Pty Ltd
+      My Safeti AE Pty Ltd
     </p>
   </div>
 `;

@@ -13,7 +13,7 @@ export const sendEmail = async ({ to, subject, html }) => {
     });
 
     const mailOptions = {
-      from: `"My Safeti AU" <${process.env.SMTP_USER}>`,
+      from: `"My Safeti AE" <${process.env.SMTP_USER}>`,
       to,
       subject,
       html,
